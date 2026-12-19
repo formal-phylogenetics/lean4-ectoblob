@@ -71,7 +71,7 @@ def funnel (N : RootedNetwork V E X) (Z : Set X) (z : X) : Set E :=
 
 /-- The nodes of the funnel. Those in the subgraph induced on `Z` are where the funnel attaches. -/
 def funnelNodes (N : RootedNetwork V E X) (Z : Set X) (z : X) : Set V :=
-  arcVertices N.graph (funnel N Z z)
+  N.graph.cycleNodes (funnel N Z z)
 
 section Funnel
 

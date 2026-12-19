@@ -154,7 +154,7 @@ spaces. This is not forced: it avoids that comparison. -/
 theorem adaptedAllmanTheorem1 (hN : N.IsPhylogenetic) (hdeg : BlobDegreeAtMostThree N) :
     IsNullParams N {θ | N.IsMetric θ ∧ ∃ q : Finset X, q.card = 4 ∧
       ¬ IsTreelike N q ∧ ¬ HasTrivialFourBlob N q ∧
-      ¬ ∀ r ∈ treesOn q, ∀ r' ∈ treesOn q, r ≠ r' → nmscCF N θ 0 r ≠ nmscCF N θ 0 r'} := by
+      ¬ Allman2023.IsNonCut (nmscCF N θ 0) q} := by
   have key : ∀ p : {p : (QuartetTree X × QuartetTree X) // ∃ θ₀, N.IsNormalized θ₀ ∧
       (∀ e, N.IsHybridArc e → θ₀.length e = 0) ∧ nmscCF N θ₀ 0 p.1 ≠ nmscCF N θ₀ 0 p.2},
       IsNullParams N {θ | nmscCF N θ 0 p.val.1 = nmscCF N θ 0 p.val.2} := by
@@ -162,6 +162,7 @@ theorem adaptedAllmanTheorem1 (hN : N.IsPhylogenetic) (hdeg : BlobDegreeAtMostTh
     exact isNullParams_nmscCF_eq hθ₀ hface hne
   refine (IsNullParams.iUnion key).mono ?_
   rintro θ ⟨-, q, hq, hnt, htr, hnot⟩
+  unfold Allman2023.IsNonCut RootedNetwork.IsNonCut at hnot
   push Not at hnot
   obtain ⟨r, hr, r', hr', hne, heq⟩ := hnot
   obtain ⟨θ₀, hθ₀, hface, hnc⟩ := exists_face_isNonCut hN hdeg hq hnt htr

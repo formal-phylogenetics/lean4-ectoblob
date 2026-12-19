@@ -411,7 +411,7 @@ concordance factors off the line of the other two quartet trees, and one with ne
 a trivial 4-blob has three distinct concordance factors. -/
 theorem cutLineConverse_of {p : QuartetTree X → ℝ}
     (hA : ∀ q : Finset X, q.card = 4 → ¬ IsTreelike N q → ¬ HasTrivialFourBlob N q →
-      ∀ r ∈ treesOn q, ∀ r' ∈ treesOn q, r ≠ r' → p r ≠ p r')
+      Allman2023.IsNonCut p q)
     (hB : ∀ s, InducedCutSplit N s → ∀ r ∈ s.alternatives, p r ≠ p s) : CutLineConverse N p := by
   refine ⟨fun q hq htr hu => ?_, fun s hs htr hl => ?_⟩
   · by_cases hnt : IsTreelike N q
