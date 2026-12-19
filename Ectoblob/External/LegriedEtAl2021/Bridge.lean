@@ -291,73 +291,7 @@ variable {Y : Type} [Fintype Y] [DecidableEq Y]
 theorem displays_unroot_iff {H : Finset (Finset Y)} {a b c d : Y} (h : ({a, b, c, d} : Finset Y).card = 4) :
     Displays (unroot H) (quartetTree a b c d h) ↔
       ∃ F ∈ H, (a ∈ F ∧ b ∈ F ∧ c ∉ F ∧ d ∉ F) ∨ (c ∈ F ∧ d ∈ F ∧ a ∉ F ∧ b ∉ F) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
-  -- the intersection with the four taxa
-  have hab' : ∀ A : Finset Y, A ∩ {a, b, c, d} = {a, b} ↔ (a ∈ A ∧ b ∈ A ∧ c ∉ A ∧ d ∉ A) := by
-    intro A
-    constructor
-    · intro hA
-      have hm : ∀ x, x ∈ A ∧ x ∈ ({a, b, c, d} : Finset Y) ↔ x ∈ ({a, b} : Finset Y) := fun x => by rw [← mem_inter, hA]
-      have h₁ := hm a
-      have h₂ := hm b
-      have h₃ := hm c
-      have h₄ := hm d
-      simp only [mem_insert, mem_singleton, true_or, or_true, and_true, hac.symm, hbc.symm, had.symm, hbd.symm, or_self, iff_false,
-        iff_true] at h₁ h₂ h₃ h₄
-      exact ⟨h₁, h₂, h₃, h₄⟩
-    · rintro ⟨h₁, h₂, h₃, h₄⟩
-      ext x
-      simp only [mem_inter, mem_insert, mem_singleton]
-      constructor
-      · rintro ⟨hx, rfl | rfl | rfl | rfl⟩
-        · exact Or.inl rfl
-        · exact Or.inr rfl
-        · exact absurd hx h₃
-        · exact absurd hx h₄
-      · rintro (rfl | rfl)
-        · exact ⟨h₁, Or.inl rfl⟩
-        · exact ⟨h₂, Or.inr (Or.inl rfl)⟩
-  have hcd' : ∀ A : Finset Y, A ∩ {a, b, c, d} = {c, d} ↔ (c ∈ A ∧ d ∈ A ∧ a ∉ A ∧ b ∉ A) := by
-    intro A
-    constructor
-    · intro hA
-      have hm : ∀ x, x ∈ A ∧ x ∈ ({a, b, c, d} : Finset Y) ↔ x ∈ ({c, d} : Finset Y) := fun x => by rw [← mem_inter, hA]
-      have h₁ := hm a
-      have h₂ := hm b
-      have h₃ := hm c
-      have h₄ := hm d
-      simp only [mem_insert, mem_singleton, true_or, or_true, and_true, hac, hbc, had, hbd, or_self, iff_false,
-        iff_true] at h₁ h₂ h₃ h₄
-      exact ⟨h₃, h₄, h₁, h₂⟩
-    · rintro ⟨h₁, h₂, h₃, h₄⟩
-      ext x
-      simp only [mem_inter, mem_insert, mem_singleton]
-      constructor
-      · rintro ⟨hx, rfl | rfl | rfl | rfl⟩
-        · exact absurd hx h₃
-        · exact absurd hx h₄
-        · exact Or.inl rfl
-        · exact Or.inr rfl
-      · rintro (rfl | rfl)
-        · exact ⟨h₁, Or.inr (Or.inr (Or.inl rfl))⟩
-        · exact ⟨h₂, Or.inr (Or.inr (Or.inr rfl))⟩
-  have hne : ∀ {A : Finset Y} {x : Y}, x ∉ A → A ≠ univ := fun hx hA => hx (hA ▸ mem_univ _)
-  unfold Displays
-  simp only [quartetTree_taxa, quartetTree_val, mem_insert, mem_singleton, hab', hcd']
-  constructor
-  · rintro ⟨A, hA, hs⟩
-    rcases mem_unroot.1 hA with ⟨hF, -⟩ | ⟨hF, -⟩
-    · exact ⟨A, hF, hs⟩
-    · refine ⟨Aᶜ, hF, ?_⟩
-      simp only [mem_compl, not_not]
-      rcases hs with ⟨h₁, h₂, h₃, h₄⟩ | ⟨h₁, h₂, h₃, h₄⟩
-      · exact Or.inr ⟨h₃, h₄, h₁, h₂⟩
-      · exact Or.inl ⟨h₃, h₄, h₁, h₂⟩
-  · rintro ⟨F, hF, hs⟩
-    refine ⟨F, mem_unroot.2 (Or.inl ⟨hF, ?_⟩), hs⟩
-    rcases hs with ⟨-, -, h₃, -⟩ | ⟨-, -, h₃, -⟩
-    · exact hne h₃
-    · exact hne h₃
+  rw [displays_unroot_quartetTree_iff h, geneTreeDisplays, decide_eq_true_eq]
 
 /-- The clusters of a pick of one copy in each species: the species below each vertex. -/
 def pickClusters (ℓ : Y → Path) : Finset (Finset Y) :=

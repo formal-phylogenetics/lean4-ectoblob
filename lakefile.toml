@@ -31,19 +31,19 @@ rev = "7063fc7b1fc63446045324210ffbed01bec0950c"
 [[require]]
 name = "Allman2023"
 git = "https://github.com/formal-phylogenetics/lean4-allman2023"
-rev = "36eb19d6576ecbd5347b1fee777b819d734c4a1d"
+rev = "061e66997986844cb5ce3faca6ab44a20da9ab06"
 
 # TINNiK (Allman, Baños, Mitchell, Rhodes 2024), whose results this paper uses.
 [[require]]
 name = "Tinnik"
 git = "https://github.com/formal-phylogenetics/lean4-tinnik"
-rev = "76b35823ba82cd9a48cd6b76701e706b2ddd220d"
+rev = "6175f350297c3ed349905468f9057760fa3ead80"
 
 # NANUQ (Allman, Baños, Rhodes 2019), whose results this paper uses.
 [[require]]
 name = "Nanuq"
 git = "https://github.com/formal-phylogenetics/lean4-nanuq"
-rev = "a29fdd1c1aec909227872af6ab791ca511c14ae0"
+rev = "fc9a7cc1722a3c1ee62b25a7fdd9d5feffbe3a19"
 
 [[require]]
 name = "mathlib"

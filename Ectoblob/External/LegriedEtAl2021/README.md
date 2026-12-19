@@ -22,13 +22,13 @@ A topology of four leaves is `Pat`, defined by clusters: some vertex has two of 
 
 - Topologies are exclusive ([`not_pat_of_pat`](Paths.lean#L45)) and, on leaves none above another, exhaustive ([`pat_trichotomy`](Bridge.lean#L94)). In a gene tree a leaf in one
   species is never above a leaf in another ([`not_prefix_of_geneLaw`](Bridge.lean#L192)), so the three probabilities of topologies sum to one ([`sum_probTopology`](Bridge.lean#L266)).
-- One copy in each species gives an unrooted tree on the species, in the sense of the library: [`pickTree`](Bridge.lean#L402), [`isUnrootedTree_pickTree`](Bridge.lean#L404). It
-  displays `quartetTree a b c d` exactly when `Pat` holds: [`displays_pickTree_iff`](Bridge.lean#L409).
-- A species tree on all the species has clusters that are a hierarchy ([`isHierarchy_clustersF`](Bridge.lean#L524)), and [`speciesNetwork`](Bridge.lean#L530) is the library's network
-  of it. Its tree of blobs is the unrooted species tree ([`treeOfBlobs_speciesNetwork`](Bridge.lean#L534)), and displays `quartetTree A B C D` exactly when
-  [`SpeciesTree.IsQuartet`](Model.lean#L101) holds: [`displays_treeOfBlobs_iff`](Bridge.lean#L557).
-- [`quartetP`](Bridge.lean#L594) is the probability on [`Phylogenetics.QuartetTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Defs.lean#L79), well defined by [`probTopology_congr`](Bridge.lean#L628). [`quartetP_lt`](Bridge.lean#L829) is (3.1) in the form of the hypothesis of
-  ECToBlob's Theorem 3.1, and [`sum_treesOn_quartetP`](Bridge.lean#L809) the sum to one.
+- One copy in each species gives an unrooted tree on the species, in the sense of the library: [`pickTree`](Bridge.lean#L336), [`isUnrootedTree_pickTree`](Bridge.lean#L338). It
+  displays `quartetTree a b c d` exactly when `Pat` holds: [`displays_pickTree_iff`](Bridge.lean#L343).
+- A species tree on all the species has clusters that are a hierarchy ([`isHierarchy_clustersF`](Bridge.lean#L458)), and [`speciesNetwork`](Bridge.lean#L464) is the library's network
+  of it. Its tree of blobs is the unrooted species tree ([`treeOfBlobs_speciesNetwork`](Bridge.lean#L468)), and displays `quartetTree A B C D` exactly when
+  [`SpeciesTree.IsQuartet`](Model.lean#L101) holds: [`displays_treeOfBlobs_iff`](Bridge.lean#L491).
+- [`quartetP`](Bridge.lean#L528) is the probability on [`Phylogenetics.QuartetTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Defs.lean#L79), well defined by [`probTopology_congr`](Bridge.lean#L562). [`quartetP_lt`](Bridge.lean#L763) is (3.1) in the form of the hypothesis of
+  ECToBlob's Theorem 3.1, and [`sum_treesOn_quartetP`](Bridge.lean#L743) the sum to one.
 
 ## The results (`Theorem1.lean`)
 

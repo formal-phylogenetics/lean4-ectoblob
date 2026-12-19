@@ -161,45 +161,8 @@ theorem childClusters_eq_rootedAt {T : Finset (Finset X)} {r : X} {A : Finset X}
 
 /-- A binary hierarchy obtained by rooting a binary tree at a taxon: `2 s - 1` clusters force two children each. -/
 theorem card_childClusters_rootedAt {T : Finset (Finset X)} (hT : IsBinaryTree T) (h2 : 2 ≤ Fintype.card X) (r : X) :
-    ∀ A ∈ rootedAt T r, 2 ≤ A.card → (childClusters (rootedAt T r) A).card = 2 := by
-  have hTu : IsUnrootedTree T := IsBinaryTree.isUnrootedTree hT
-  have hS := hTu.isSplitFamily h2
-  have hH := rootedAt_isHierarchy hS r
-  -- the clusters: `T` has `4 s - 6` sides, half of them without `r`
-  have hcardT := TreeOfBlobs.card_of_isBinaryTree hT h2
-  have hhalf := Finset.card_eq_two_mul_card_filter_of_compl_mem hS.compl_mem r
-  have hcardH : (rootedAt T r).card + 1 = 2 * Fintype.card X := by
-    have h₁ : ({r} : Finset X) ∉ T.filter fun A => r ∉ A := fun h => (mem_filter.mp h).2 (mem_singleton_self r)
-    have h₂ : (univ : Finset X) ∉ insert ({r} : Finset X) (T.filter fun A => r ∉ A) := by
-      rw [mem_insert]
-      rintro (h | h)
-      · have := congrArg card h
-        rw [card_univ, card_singleton] at this
-        omega
-      · exact (mem_filter.mp h).2 (mem_univ r)
-    rw [rootedAt, card_insert_of_notMem h₂, card_insert_of_notMem h₁]
-    omega
-  have hsum := TreeOfBlobs.sum_card_childClusters hH
-  have htot := card_filter_add_card_filter_not (s := rootedAt T r) (fun A : Finset X => 2 ≤ A.card)
-  rw [TreeOfBlobs.card_filter_not_two_le hH] at htot
-  have hsplit := sum_filter_add_sum_filter_not (rootedAt T r) (fun A : Finset X => 2 ≤ A.card)
-    (fun A => (childClusters (rootedAt T r) A).card)
-  have h₂ : ∑ A ∈ (rootedAt T r).filter (fun A : Finset X => ¬ 2 ≤ A.card),
-      (childClusters (rootedAt T r) A).card = 0 := by
-    refine sum_eq_zero fun A hA => ?_
-    obtain ⟨hAH, h2'⟩ := mem_filter.mp hA
-    have hpos := card_pos.mpr (hH.2.2.1 A hAH)
-    obtain ⟨x, rfl⟩ := card_eq_one.mp (by omega : A.card = 1)
-    rw [hH.childClusters_singleton x, card_empty]
-  intro A hA hA2
-  have hge := hH.two_le_card_childClusters hA2
-  by_contra hne
-  have hlt : ∑ _B ∈ (rootedAt T r).filter (fun A : Finset X => 2 ≤ A.card), 2 <
-      ∑ B ∈ (rootedAt T r).filter (fun A : Finset X => 2 ≤ A.card), (childClusters (rootedAt T r) B).card :=
-    sum_lt_sum (fun B hB => hH.two_le_card_childClusters (mem_filter.mp hB).2)
-      ⟨A, mem_filter.mpr ⟨hA, hA2⟩, by omega⟩
-  rw [sum_const, smul_eq_mul] at hlt
-  omega
+    ∀ A ∈ rootedAt T r, 2 ≤ A.card → (childClusters (rootedAt T r) A).card = 2 :=
+  (isBinaryHierarchy_iff_card_childClusters.1 (hT.isBinaryHierarchy_rootedAt h2 r)).2
 
 /-- **The count in a contraction of a rooted binary tree**: a cluster has at most two children, and one more for each
 removed cluster below it. Going down from `A`: a child of `A` in `H₀` that remains is one child in `H`, and one that

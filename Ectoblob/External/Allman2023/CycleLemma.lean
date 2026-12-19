@@ -10,8 +10,8 @@ Section 2): it is connected, a taxon is a pendant vertex with one arc, and three
 of it. The funnels of the proof of Theorem 4.1 (`Ectoblob.CutEdgeSplits.Funnels`) use them.
 
 Each result is stated in its source's terms, those of lean4-allman2023 and of the
-libraries, and proved from the theorem of that repository that its docstring names
-(lean4-phylogenetics, docs/CONVENTIONS.md, Section 6).
+libraries, and proved from the theorem that its docstring names, of that repository or of the
+library that holds it (lean4-phylogenetics, docs/CONVENTIONS.md, Section 6).
 -/
 
 @[expose] public noncomputable section
@@ -21,10 +21,11 @@ open scoped Classical
 
 namespace External.Allman2023
 
-/-- A taxon reaches only itself. lean4-allman2023 proves it as `Allman2023.eq_of_leaf_reaches`. -/
+/-- A taxon reaches only itself. The library lean4-phylogenetics proves it, from lean4-allman2023, as
+`RootedNetwork.eq_of_leaf_reaches`. -/
 theorem eq_of_leaf_reaches {V : Type*} {E : Type*} {X : Type*} {N : RootedNetwork V E X}
     (hN : N.IsPhylogenetic) {x : X} {v : V} (h : N.graph.Reaches (N.leaf x) v) : v = N.leaf x :=
-  _root_.Allman2023.eq_of_leaf_reaches hN h
+  RootedNetwork.eq_of_leaf_reaches hN h
 
 /-- **Three taxa determine a blob** (`allman2023:a:claim:three-taxa`; the source, after its
 Definition 8), on an induced subgraph. lean4-allman2023 proves it as

@@ -13,8 +13,8 @@ does. Each result that the proofs here use is stated in this directory, in the n
 `External.Tinnik`, in the source's terms (the definitions of lean4-tinnik and of the libraries), and
 proved from the theorem of lean4-tinnik of the same name; the paper's library uses these statements. Two
 that lean4-nanuq states already, from the same theorems, are used from there
-([`Nanuq/External/Tinnik/`](https://github.com/formal-phylogenetics/lean4-nanuq/tree/edca11442dc8f45662b35a6a4d03073010bfea10/Nanuq/External/Tinnik)): [`External.Tinnik.displaysOne_nmsc`](https://github.com/formal-phylogenetics/lean4-nanuq/blob/a29fdd1c1aec909227872af6ab791ca511c14ae0/Nanuq/External/Tinnik/Consistency.lean#L32) and
-[`External.Tinnik.isGenericNull_centroid`](https://github.com/formal-phylogenetics/lean4-nanuq/blob/a29fdd1c1aec909227872af6ab791ca511c14ae0/Nanuq/External/Tinnik/Consistency.lean#L41).
+([`Nanuq/External/Tinnik/`](https://github.com/formal-phylogenetics/lean4-nanuq/tree/edca11442dc8f45662b35a6a4d03073010bfea10/Nanuq/External/Tinnik)): [`External.Tinnik.displaysOne_nmsc`](https://github.com/formal-phylogenetics/lean4-nanuq/blob/fc9a7cc1722a3c1ee62b25a7fdd9d5feffbe3a19/Nanuq/External/Tinnik/Consistency.lean#L32) and
+[`External.Tinnik.isGenericNull_centroid`](https://github.com/formal-phylogenetics/lean4-nanuq/blob/fc9a7cc1722a3c1ee62b25a7fdd9d5feffbe3a19/Nanuq/External/Tinnik/Consistency.lean#L41).
 
 | File | Statements | Where the paper's library uses them |
 | --- | --- | --- |
@@ -24,5 +24,5 @@ that lean4-nanuq states already, from the same theorems, are used from there
 
 The label `tinnik:theorem4` is the row of lean4-tinnik's routes file, which already carries the prefix
 `tinnik:`; it has a row in [`docs/Ectoblob/paper_routes.tsv`](../../../docs/Ectoblob/paper_routes.tsv),
-with `proved = 0`. The definitions the statements use ([`Tinnik.NoCentroidCF`](https://github.com/formal-phylogenetics/lean4-tinnik/blob/76b35823ba82cd9a48cd6b76701e706b2ddd220d/Tinnik/Consistency/Theorem4.lean#L334), [`Tinnik.testedBT3`](https://github.com/formal-phylogenetics/lean4-tinnik/blob/76b35823ba82cd9a48cd6b76701e706b2ddd220d/Tinnik/Consistency/T3.lean#L71),
-[`Tinnik.tinnikT3`](https://github.com/formal-phylogenetics/lean4-tinnik/blob/76b35823ba82cd9a48cd6b76701e706b2ddd220d/Tinnik/Consistency/T3.lean#L92), [`Tinnik.tinnikOf`](https://github.com/formal-phylogenetics/lean4-tinnik/blob/76b35823ba82cd9a48cd6b76701e706b2ddd220d/Tinnik/Consistency/T3.lean#L83), …) are lean4-tinnik's.
+with `proved = 0`. The definitions the statements use ([`Tinnik.NoCentroidCF`](https://github.com/formal-phylogenetics/lean4-tinnik/blob/6175f350297c3ed349905468f9057760fa3ead80/Tinnik/Consistency/Theorem4.lean#L334), [`Tinnik.testedBT3`](https://github.com/formal-phylogenetics/lean4-tinnik/blob/6175f350297c3ed349905468f9057760fa3ead80/Tinnik/Consistency/T3.lean#L71),
+[`Tinnik.tinnikT3`](https://github.com/formal-phylogenetics/lean4-tinnik/blob/6175f350297c3ed349905468f9057760fa3ead80/Tinnik/Consistency/T3.lean#L92), [`Tinnik.tinnikOf`](https://github.com/formal-phylogenetics/lean4-tinnik/blob/6175f350297c3ed349905468f9057760fa3ead80/Tinnik/Consistency/T3.lean#L83), …) are lean4-tinnik's.
