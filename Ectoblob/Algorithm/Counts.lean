@@ -434,7 +434,7 @@ theorem card_internalSides_add_card_sdiff {T₀ T : Finset (Finset X)} (hT₀ : 
     rw [disjoint_left]
     intro A hA hA'
     exact (mem_sdiff.mp hA').2 (mem_filter.mp hA).1
-  have hc := TreeOfBlobs.card_internalSides hT₀ h3
+  have hc := Phylogenetics.card_internalSides hT₀ h3
   rw [hsplit, card_union_of_disjoint hdis] at hc
   exact hc
 

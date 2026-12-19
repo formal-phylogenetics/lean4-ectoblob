@@ -291,7 +291,7 @@ variable {Y : Type} [Fintype Y] [DecidableEq Y]
 theorem displays_unroot_iff {H : Finset (Finset Y)} {a b c d : Y} (h : ({a, b, c, d} : Finset Y).card = 4) :
     Displays (unroot H) (quartetTree a b c d h) ↔
       ∃ F ∈ H, (a ∈ F ∧ b ∈ F ∧ c ∉ F ∧ d ∉ F) ∨ (c ∈ F ∧ d ∈ F ∧ a ∉ F ∧ b ∉ F) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   -- the intersection with the four taxa
   have hab' : ∀ A : Finset Y, A ∩ {a, b, c, d} = {a, b} ↔ (a ∈ A ∧ b ∈ A ∧ c ∉ A ∧ d ∉ A) := by
     intro A
@@ -628,7 +628,7 @@ omit [Fintype Y] in
 theorem probTopology_congr (T : SpeciesTree Y) {a b c d a' b' c' d' : Y} {h : ({a, b, c, d} : Finset Y).card = 4}
     {h' : ({a', b', c', d'} : Finset Y).card = 4} (he : quartetTree a b c d h = quartetTree a' b' c' d' h') :
     probTopology T Pat a b c d = probTopology T Pat a' b' c' d' := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hval : ({{a, b}, {c, d}} : Finset (Finset Y)) = {{a', b'}, {c', d'}} := congrArg Subtype.val he
   have hne : ({a, b} : Finset Y) ≠ {c, d} := by
     intro hh
@@ -714,7 +714,7 @@ theorem treesOn_eq {a b c d : Y} (h : ({a, b, c, d} : Finset Y).card = 4) (h₁ 
     treesOn ({a, b, c, d} : Finset Y) = {quartetTree a b c d h, quartetTree a c b d h₁, quartetTree a d b c h₂} ∧
       quartetTree a b c d h ≠ quartetTree a c b d h₁ ∧ quartetTree a b c d h ≠ quartetTree a d b c h₂ ∧
       quartetTree a c b d h₁ ≠ quartetTree a d b c h₂ := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hnot : ∀ {u v p q : Y}, u ≠ p → u ≠ q → ({u, v} : Finset Y) ≠ {p, q} := by
     intro u v p q h₁ h₂ he
     have : u ∈ ({p, q} : Finset Y) := he ▸ (by simp)
@@ -791,7 +791,7 @@ theorem probTopology_ne_top {T : SpeciesTree Y} {a b c d : Y} (h : ({a, b, c, d}
     (hpos : 0 < expect (geneLaw T) fun L => ind (Present a b c d L)) :
     probTopology T Pat a b c d ≠ ⊤ ∧ probTopology T (fun a b c d => Pat a c b d) a b c d ≠ ⊤ ∧
       probTopology T (fun a b c d => Pat a d b c) a b c d ≠ ⊤ := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hsum := sum_probTopology (T := T) hab hac had hbc hbd hcd hpos
   refine ⟨?_, ?_, ?_⟩
   · intro ht
@@ -813,7 +813,7 @@ theorem sum_treesOn_quartetP {T : SpeciesTree Y} (hS : T.Survives) (hall : ∀ x
   have hqe : q = {a, b, c, d} := by
     rw [← mem_treesOn.1 hs₀, quartetTree_taxa]
   subst hqe
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   obtain ⟨h₁, h₂⟩ := card_rearrange h
   obtain ⟨he, hne₁, hne₂, hne₃⟩ := treesOn_eq h h₁ h₂
   have hpos := present_pos hS (hall a) (hall b) (hall c) (hall d)
@@ -829,7 +829,7 @@ network displays `s`, then the probability of `s`, for a uniform pick of one cop
 theorem quartetP_lt {T : SpeciesTree Y} (hT : T.Nodup) (hall : ∀ x, T.Has x) (hS : T.Survives) {s r : QuartetTree Y}
     (hs : Displays (treeOfBlobs (speciesNetwork T hT hall)) s) (hr : r ∈ s.alternatives) : quartetP T r < quartetP T s := by
   obtain ⟨a, b, c, d, h, rfl⟩ := exists_eq_quartetTree s
-  obtain ⟨hab, -, -, -, -, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, -, -, -, -, hcd⟩ := Finset.ne_of_card_four h
   have hq := (displays_treeOfBlobs_iff hT hall h).1 hs
   have hpos := present_pos hS (hall a) (hall b) (hall c) (hall d)
   obtain ⟨hlt₁, hlt₂⟩ := eq5 hT hab hcd (hall a) (hall b) (hall c) (hall d) hq hpos

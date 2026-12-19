@@ -49,48 +49,8 @@ theorem crosses_of_mem_notMem {e : E} {S : Set V} (h : (G.source e ∈ S ∧ G.t
 
 /-- **Deleting a bridge keeps a walk whose ends are on one side of it.** -/
 theorem walks_diff_bridge {A : Set E} {b : E} {S : Set V} (hS : ∀ f, G.Crosses f S ↔ f = b) {u y : V} (hu : u ∈ S) (hy : y ∈ S)
-    (h : G.Walks A u y) : G.Walks (A \ {b}) u y := by
-  -- `p` and `q`: the ends of the bridge, in the set and out of it
-  obtain ⟨p, q, hp, hq, hb⟩ : ∃ p q, p ∈ S ∧ q ∉ S ∧ ((G.source b = p ∧ G.target b = q) ∨ (G.source b = q ∧ G.target b = p)) := by
-    have hc : G.Crosses b S := (hS b).2 rfl
-    unfold DirectedMultigraph.Crosses at hc
-    rcases hc with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-    · exact ⟨_, _, h₁, h₂, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨_, _, h₁, h₂, Or.inr ⟨rfl, rfl⟩⟩
-  have key : ∀ z, G.Walks A u z → (z ∈ S ∧ G.Walks (A \ {b}) u z) ∨
-      (z ∉ S ∧ G.Walks (A \ {b}) u p ∧ G.Walks (A \ {b}) q z) := by
-    intro z hz
-    induction hz with
-    | refl => exact Or.inl ⟨hu, .refl⟩
-    | @tail z z' _ hadj ih =>
-      obtain ⟨f, hfA, hf⟩ := hadj
-      by_cases hfb : f = b
-      · subst hfb
-        have hz₁ : (z = p ∧ z' = q) ∨ (z = q ∧ z' = p) := by
-          rcases hf with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases hb with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-          · exact Or.inl ⟨h₁, h₂⟩
-          · exact Or.inr ⟨h₁, h₂⟩
-          · exact Or.inr ⟨h₂, h₁⟩
-          · exact Or.inl ⟨h₂, h₁⟩
-        rcases ih with ⟨hzS, hw⟩ | ⟨hzS, hw₁, hw₂⟩
-        · rcases hz₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact Or.inr ⟨hq, hw, .refl⟩
-          · exact absurd hzS hq
-        · rcases hz₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact absurd hp hzS
-          · exact Or.inl ⟨hp, hw₁⟩
-      · have hnc : ¬ G.Crosses f S := fun hc => hfb ((hS f).1 hc)
-        have hfA' : f ∈ A \ {b} := ⟨hfA, hfb⟩
-        have hadj' : G.AdjOn (A \ {b}) z z' := ⟨f, hfA', hf⟩
-        have hiff : z ∈ S ↔ z' ∈ S := by
-          unfold DirectedMultigraph.Crosses at hnc
-          rcases hf with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> tauto
-        rcases ih with ⟨hzS, hw⟩ | ⟨hzS, hw₁, hw₂⟩
-        · exact Or.inl ⟨hiff.1 hzS, hw.tail hadj'⟩
-        · exact Or.inr ⟨fun h' => hzS (hiff.2 h'), hw₁, hw₂.tail hadj'⟩
-  rcases key y h with ⟨-, hw⟩ | ⟨hyS, -, -⟩
-  · exact hw
-  · exact absurd hy hyS
+    (h : G.Walks A u y) : G.Walks (A \ {b}) u y :=
+  G.walks_diff_of_cut hS h hu hy
 
 /-- The cut of a bridge, on the side of a given vertex. -/
 theorem exists_cut_mem {b : E} (hb : G.underlying.IsBridge b) (u : V) : ∃ S : Set V, (∀ f, G.Crosses f S ↔ f = b) ∧ u ∈ S := by
@@ -105,32 +65,8 @@ theorem exists_cut_mem {b : E} (hb : G.underlying.IsBridge b) (u : V) : ∃ S : 
 
 /-- **Deleting all the bridges keeps a walk between two vertices of one blob.** -/
 theorem walks_diff_bridges [Finite E] {A : Set E} {u y : V} (hb : G.blobSetoid u y) (h : G.Walks A u y) :
-    G.Walks (A ∩ {e | ¬ G.underlying.IsBridge e}) u y := by
-  have hind : ∀ B : Set E, B.Finite → (∀ b ∈ B, G.underlying.IsBridge b) → G.Walks (A \ B) u y := by
-    intro B hB
-    induction B, hB using Set.Finite.induction_on with
-    | empty =>
-      intro _
-      simpa using h
-    | @insert b B _ _ ih =>
-      intro hbr
-      have hw := ih fun c hc => hbr c (Set.mem_insert_of_mem _ hc)
-      obtain ⟨S, hS, hu⟩ := exists_cut_mem (hbr b (Set.mem_insert _ _)) u
-      have hy : y ∈ S := by
-        refine (G.mem_iff_mem_of_walks ?_ hb).1 hu
-        intro f hf hc
-        exact hf ((hS f).1 hc ▸ hbr b (Set.mem_insert _ _))
-      have hw' := walks_diff_bridge hS hu hy hw
-      refine G.walks_mono ?_ hw'
-      rintro e ⟨⟨he₁, he₂⟩, he₃⟩
-      refine ⟨he₁, ?_⟩
-      rintro (he | he)
-      · exact he₃ he
-      · exact he₂ he
-  have := hind {e | G.underlying.IsBridge e} (Set.toFinite _) fun _ h => h
-  refine G.walks_mono ?_ this
-  rintro e ⟨he₁, he₂⟩
-  exact ⟨he₁, he₂⟩
+    G.Walks (A ∩ {e | ¬ G.underlying.IsBridge e}) u y :=
+  G.walks_diff_bridges h hb
 
 /-- The non-bridge arcs that avoid a vertex. -/
 def avoid (G : DirectedMultigraph V E) (x : V) : Set E :=

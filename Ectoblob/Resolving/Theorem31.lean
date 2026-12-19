@@ -3,6 +3,7 @@ module
 public import TreeOfBlobs.LocalObjective
 public import TreeOfBlobs.ForMathlib.Analysis.FiniteOptimization
 public import PhyloNetwork.Testing.IID
+public import PhyloNetwork.Wedge
 public import Phylogenetics.Network.Induced
 public import Phylogenetics.Tree.Detach
 public import Phylogenetics.Network.CutHierarchy
@@ -41,43 +42,13 @@ theorem lemma3_5 {ι U : Type*} (t : Finset ι) (f : ι → U → ℝ) (x₀ : U
   have h₁ : f i x₁ < f i x₀ := lt_of_lt_of_le (not_le.1 hlt) (h i hi x)
   exact absurd (hx₁ x₀) (not_le.2 (sum_lt_sum (fun j hj => h j hj x₁) ⟨i, hi, h₁⟩))
 
-/-- The part `f_R` of the objective from the 4-taxon sets that the tree `TB` resolves. -/
-def resolvedPart (TB : Finset (Finset X)) (w : QuartetTree X → ℝ) (T : Finset (Finset X)) : ℝ :=
-  ∑ s, if (∃ r ∈ treesOn s.taxa, Displays TB r) ∧ Displays T s then w s else 0
-
-/-- The part `f_m` of the objective from the 4-taxon sets with centre the multifurcation `P`. -/
-def starPart (P : Finset (Finset X)) (w : QuartetTree X → ℝ) (T : Finset (Finset X)) : ℝ :=
-  ∑ s, if InDistinctBlocks P s.taxa ∧ Displays T s then w s else 0
-
-/-- **Equation (3.2)** (`ecto:eq3_2`): the objective is `f_R + ∑_m f_m`. -/
+/-- **Equation (3.2)** (`ecto:eq3_2`): the objective is `f_R + ∑_m f_m`, where `f_R` is
+lean4-phylo-tree-of-blobs's `resolvedPart`, the part from the 4-taxon sets that the tree `TB` resolves, and `f_m` its
+`vertexPart`, the part from the 4-taxon sets with centre the multifurcation `P`. -/
 theorem equation3_2 {TB : Finset (Finset X)} (hTB : IsUnrootedTree TB) (w : QuartetTree X → ℝ)
     (T : Finset (Finset X)) :
-    quartetSupport w T = resolvedPart TB w T + ∑ P ∈ multifurcations TB, starPart P w T := by
-  have hc : ∑ P ∈ multifurcations TB, starPart P w T =
-      ∑ s, ∑ P ∈ multifurcations TB, if InDistinctBlocks P s.taxa ∧ Displays T s then w s else 0 := by
-    simp only [starPart]
-    exact sum_comm
-  rw [hc, resolvedPart, ← sum_add_distrib]
-  refine sum_congr rfl fun s _ => ?_
-  by_cases hD : Displays T s
-  · by_cases hR : ∃ r ∈ treesOn s.taxa, Displays TB r
-    · have hzero : ∀ P ∈ multifurcations TB,
-          (if InDistinctBlocks P s.taxa ∧ Displays T s then w s else 0) = 0 := by
-        intro P hP
-        refine ite_eq_right fun h => ?_
-        obtain ⟨r, hr, hdr⟩ := hR
-        have hr' := mem_treesOn.1 hr
-        exact not_displays_of_inDistinctBlocks (mem_multifurcations.1 hP).1
-          (s := r) (hr' ▸ h.1) hdr
-      rw [sum_eq_zero hzero]
-      simp only [hD, hR, and_self, ↓reduceIte, add_zero]
-    · have hstar : ∀ r ∈ treesOn s.taxa, ¬ Displays TB r := fun r hr h => hR ⟨r, hr, h⟩
-      obtain ⟨P₀, ⟨hP₀, hI⟩, huniq⟩ := existsUnique_center hTB s.card_taxa hstar
-      rw [sum_eq_single_of_mem P₀ hP₀ fun P hP hne =>
-        ite_eq_right fun h => hne (huniq P ⟨hP, h.1⟩)]
-      simp only [hD, hR, hI, and_self, false_and, ↓reduceIte, zero_add]
-  · rw [sum_eq_zero fun P _ => ite_eq_right fun h => hD h.2]
-    simp only [hD, and_false, ↓reduceIte, add_zero]
+    quartetSupport w T = resolvedPart TB w T + ∑ P ∈ multifurcations TB, vertexPart P w T :=
+  quartetSupport_eq_resolvedPart_add_sum_vertexPart hTB w T
 
 /-- **Equation (3.3)** (`ecto:eq3_3`), repaired (E2 of the report). The printed identity repeats a
 quartet once for each choice of representatives of the blocks it does not use. Weighted by the
@@ -87,7 +58,7 @@ without `hcover`, a quartet with a taxon in no block counts on the left only. -/
 theorem equation3_3 {P : Finset (Finset X)} (hdisj : ∀ B ∈ P, ∀ C ∈ P, B ≠ C → Disjoint B C)
     (hcover : P.sup id = univ) (w : QuartetTree X → ℝ)
     (T : Finset (Finset X)) :
-    (∏ B ∈ P, (B.card : ℝ)) * starPart P w T =
+    (∏ B ∈ P, (B.card : ℝ)) * vertexPart P w T =
       ∑ x ∈ (univ : Finset ({B // B ∈ P} → X)).filter (fun x => ∀ B, x B ∈ B.val),
         ∑ s, if InDistinctBlocks P s.taxa ∧ Displays T s ∧ s.taxa ⊆ univ.image x then
             blockWeight P s * w s else 0 :=
@@ -261,7 +232,7 @@ theorem starPart_le_of_isBlockAttachment {P : Finset (Finset X)} {p : QuartetTre
       quartetSupport (localWeight hd hx₀ p) T' ≤ quartetSupport (localWeight hd hx₀ p) T₀)
     {T : Finset (Finset X)} (hT : IsUnrootedTree T) (hA : IsBlockAttachment P T₀ T)
     {T' : Finset (Finset X)} (hT' : IsUnrootedTree T') :
-    starPart P p T' ≤ starPart P p T := by
+    vertexPart P p T' ≤ vertexPart P p T := by
   have hY : 2 ≤ Fintype.card {B // B ∈ P} := by rwa [Fintype.card_coe]
   have hne : ∀ B ∈ P, B.Nonempty := fun B hB =>
     hT.nonempty_of_mem (hA.block_mem hT₀ hY hB)
@@ -290,7 +261,7 @@ theorem quartetScore_le_pullTree_of_starPart_maximizer {TB : Finset (Finset X)}
     {p : QuartetTree X → ℝ} (h₂ : CutExchangeable N p) (hcut : ∀ B ∈ P, N.HasCutSplit (B : Set X))
     (hd : ∀ B ∈ P, ∀ C ∈ P, B ≠ C → Disjoint B C) {x₀ : {B // B ∈ P} → X} (hx₀ : IsRepTuple P x₀)
     {T : Finset (Finset X)} (hT : IsUnrootedTree T)
-    (hmax : ∀ T', IsUnrootedTree T' → starPart P p T' ≤ starPart P p T)
+    (hmax : ∀ T', IsUnrootedTree T' → vertexPart P p T' ≤ vertexPart P p T)
     {x : {B // B ∈ P} → X} (hx : IsRepTuple P x) {R : Finset (Finset {B // B ∈ P})}
     (hR : IsUnrootedTree R) :
     quartetSupport (localWeight hd hx₀ p) R ≤ quartetSupport (localWeight hd hx₀ p) (pullTree x T) := by
@@ -344,7 +315,7 @@ theorem quartetScore_le_pullTree_of_starPart_maximizer {TB : Finset (Finset X)}
 /-- The terms of (3.2), as functions on the trees: `f_R` at `none`, and `f_m` at `some m`. -/
 def objectivePart (TB : Finset (Finset X)) (p : QuartetTree X → ℝ) (i : Option (Finset (Finset X)))
     (T : {T : Finset (Finset X) // IsUnrootedTree T}) : ℝ :=
-  i.elim (resolvedPart TB p T.val) fun P => starPart P p T.val
+  i.elim (resolvedPart TB p T.val) fun P => vertexPart P p T.val
 
 /-- The terms of (3.2) sum to the objective. -/
 theorem sum_objectivePart {TB : Finset (Finset X)} (hTB : IsUnrootedTree TB) (p : QuartetTree X → ℝ)
@@ -774,17 +745,6 @@ theorem mem_inducedArcs_iff {Y : Set X} {e : E} :
     exact ⟨⟨y, hy, hr⟩, v, hv, hs⟩
 
 omit [Fintype X] [DecidableEq X] in
-theorem crosses_compl {f : E} {S : Set V} : N.graph.Crosses f Sᶜ ↔ N.graph.Crosses f S := by
-  simp only [DirectedMultigraph.Crosses, Set.mem_compl_iff, not_not]
-  tauto
-
-omit [Fintype X] [DecidableEq X] in
-theorem mem_iff_of_not_crosses {f : E} {S : Set V} (h : ¬ N.graph.Crosses f S) :
-    N.graph.source f ∈ S ↔ N.graph.target f ∈ S := by
-  simp only [DirectedMultigraph.Crosses, not_or, not_and, not_not] at h
-  exact ⟨h.1, h.2⟩
-
-omit [Fintype X] [DecidableEq X] in
 theorem crosses_congr {f : E} {S S' : Set V} (h₁ : N.graph.source f ∈ S ↔ N.graph.source f ∈ S')
     (h₂ : N.graph.target f ∈ S ↔ N.graph.target f ∈ S') :
     N.graph.Crosses f S ↔ N.graph.Crosses f S' := by
@@ -976,7 +936,7 @@ theorem sideFacts_of_cut (hN : N.IsPhylogenetic) {W : Set V} {g : E}
         have hfI : f ∈ inducedArcs N Y := mem_inducedArcs_iff.2
           ⟨hs ▸ hmemV b hLb ⟨y, hy, Relation.ReflTransGen.head hbc hc⟩,
             ht ▸ hmemV c (hLb.tail hbc) ⟨y, hy, hc⟩⟩
-        have hiff := mem_iff_of_not_crosses (hS f hfI (hs ▸ hbW) (ht ▸ hcW))
+        have hiff := PhyloNetwork.Level1.mem_iff_of_not_crosses (hS f hfI (hs ▸ hbW) (ht ▸ hcW))
         rw [hs, ht] at hiff
         exact hiff.symm.trans hb'
     intro t ht t' ht' h1 h2
@@ -996,7 +956,7 @@ theorem sideFacts_of_cut (hN : N.IsPhylogenetic) {W : Set V} {g : E}
         have hfI : f ∈ inducedArcs N Y := mem_inducedArcs_iff.2
           ⟨hs ▸ hmemV b hab ⟨y, hy, Relation.ReflTransGen.head hbc hc⟩,
             ht ▸ hmemV c (hab.tail hbc) ⟨y, hy, hc⟩⟩
-        have hiff := mem_iff_of_not_crosses (hS f hfI (hs ▸ hbW) (ht ▸ hcW))
+        have hiff := PhyloNetwork.Level1.mem_iff_of_not_crosses (hS f hfI (hs ▸ hbW) (ht ▸ hcW))
         rw [hs, ht] at hiff
         exact hiff.symm.trans hb'
     intro t ht t' ht' h1 h2
@@ -1084,7 +1044,7 @@ theorem pendantSetting_of_cut (hN : N.IsPhylogenetic) {Z : Set V}
     PendantSetting N Z g a a' Q := by
   obtain ⟨b, hb, -⟩ := id two
   by_cases hroot : N.root ∈ Z
-  · have hW : ∀ f, N.graph.Crosses f Zᶜ ↔ f = g := fun f => crosses_compl.trans (hZ f)
+  · have hW : ∀ f, N.graph.Crosses f Zᶜ ↔ f = g := fun f => (N.graph.crosses_compl f Z).trans (hZ f)
     have hrW : N.root ∉ Zᶜ := not_not.2 hroot
     have hbW : N.leaf b ∈ Zᶜ := hQ b hb
     have haW : N.leaf a ∉ Zᶜ := not_not.2 ha
@@ -1173,7 +1133,7 @@ theorem pendant_other (hs : PendantSetting N Z g a a' Q) {b : X} {e : E} {S : Se
     · exact hout.2 (hge ▸ h1)
   have hgS : N.graph.source g ∉ S ∧ N.graph.target g ∉ S := by
     have hnc : ¬ N.graph.Crosses g S := fun hc' => hgne ((hcr g hs.g_mem).1 hc')
-    have hiff := mem_iff_of_not_crosses hnc
+    have hiff := PhyloNetwork.Level1.mem_iff_of_not_crosses hnc
     rcases (hs.hZ g).2 rfl with ⟨h1, -⟩ | ⟨h1, -⟩
     · have h2 := hin _ hs.facts.source_mem h1
       exact ⟨h2, fun h' => h2 (hiff.2 h')⟩

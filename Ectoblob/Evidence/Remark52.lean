@@ -64,14 +64,14 @@ variable {V E : Type*} [Fintype V] [Fintype E] {N : RootedNetwork V E (Fin 4)} {
 
 theorem rootMass_all (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1)
     (r : QuartetTree (Fin 4)) : rootMass r Fall = 1 / 3 :=
-  rootMass_singletons hN hθ hρ (q := univ) rfl (by rw [mem_treesOn, taxa_eq_univ])
+  rootMass_singletons hN hθ hρ (q := univ) rfl (by rw [mem_treesOn, QuartetTree.taxa_eq_univ (Fintype.card_fin 4)])
 
 theorem rootMass_cherry (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1)
     (r : QuartetTree (Fin 4)) :
     rootMass r (insert ({2, 3} : Finset (Fin 4)) Fall) =
       if ({2, 3} : Finset (Fin 4)) ∈ r.val then 1 else 0 :=
   rootMass_of_mem hN hθ hρ isGoodForest_cherry (mem_insert_self _ _) rfl
-    (by rw [taxa_eq_univ]; exact subset_univ _)
+    (by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]; exact subset_univ _)
 
 end RootValues
 
@@ -250,7 +250,7 @@ theorem nmscCF_N₂ (hθ : N₂.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r : 
     nmscCF N₂ θ ρ r =
       cfOf (θ.inheritance .yc * θ.inheritance .yd * (1 - Real.exp (-θ.length .Y))) r := by
   have hN := isPhylogenetic_N₂
-  rw [nmscCF_eq_cherryMass hN hθ hρ r, taxa_eq_univ, cherryMass_eq_sum_rootMass]
+  rw [nmscCF_eq_cherryMass hN hθ hρ r, QuartetTree.taxa_eq_univ (Fintype.card_fin 4), cherryMass_eq_sum_rootMass]
   have hmean := meanOn_of_forall_ne (N := N₂) (θ := θ) (ρ := ρ) hN inj₂
     (D := insert V₂.Y (insert V₂.hd (insert V₂.hc {V₂.a, V₂.b, V₂.c, V₂.d}))) (fun v => by
       cases v <;> decide) (φ₂ r)
@@ -336,7 +336,7 @@ theorem κ₀_w (hθ : N₀.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r : Quar
 theorem nmscCF_N₀ (hθ : N₀.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r : QuartetTree (Fin 4)) :
     nmscCF N₀ θ ρ r = cfOf (1 - Real.exp (-θ.length .w)) r := by
   have hN := isPhylogenetic_N₀
-  rw [nmscCF_eq_cherryMass hN hθ hρ r, taxa_eq_univ, cherryMass_eq_sum_rootMass]
+  rw [nmscCF_eq_cherryMass hN hθ hρ r, QuartetTree.taxa_eq_univ (Fintype.card_fin 4), cherryMass_eq_sum_rootMass]
   have hmean := meanOn_of_forall_ne (N := N₀) (θ := θ) (ρ := ρ) hN inj₀
     (D := insert V₀.w {V₀.a, V₀.b, V₀.c, V₀.d}) (fun v => by cases v <;> decide) (φ₀ r)
   unfold φ₀ at hmean
@@ -437,7 +437,7 @@ lineages go through the reticulation. -/
 theorem nmscCF_N₁ (hθ : N₁.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r : QuartetTree (Fin 4)) :
     nmscCF N₁ θ ρ r = cfOf (coalescence₁ θ ρ) r := by
   have hN := isPhylogenetic_N₁
-  rw [nmscCF_eq_cherryMass hN hθ hρ r, taxa_eq_univ, cherryMass_eq_sum_rootMass]
+  rw [nmscCF_eq_cherryMass hN hθ hρ r, QuartetTree.taxa_eq_univ (Fintype.card_fin 4), cherryMass_eq_sum_rootMass]
   have hmean := meanOn_of_forall_ne (N := N₁) (θ := θ) (ρ := ρ) hN inj₁
     (D := insert V₀.w {V₀.a, V₀.b, V₀.c, V₀.d}) (fun v => by cases v <;> decide) (φ₁ r)
   unfold φ₁ at hmean

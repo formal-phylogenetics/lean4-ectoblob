@@ -263,7 +263,7 @@ omit [Fintype X] in
 theorem inducedCutSplit_quartetTree_iff {x y u v : X} (h : ({x, y, u, v} : Finset X).card = 4) :
     InducedCutSplit N (quartetTree x y u v h) ↔
       N.HasCutSplitOn (({x, y, u, v} : Finset X) : Set X) (({x, y} : Finset X) : Set X) := by
-  obtain ⟨hxy, hxu, hxv, hyu, hyv, huv⟩ := ne_of_card_four h
+  obtain ⟨hxy, hxu, hxv, hyu, hyv, huv⟩ := Finset.ne_of_card_four h
   unfold InducedCutSplit
   rw [quartetTree_taxa]
   constructor
@@ -286,7 +286,7 @@ theorem not_hasCutSplitOn_and_hasCutSplitOn (hN : N.IsPhylogenetic) {q : Finset 
     (hq : q = {x, y, u, v}) (h : ({x, y, u, v} : Finset X).card = 4)
     (hxy : N.HasCutSplitOn (q : Set X) (({x, y} : Finset X) : Set X))
     (hxu : N.HasCutSplitOn (q : Set X) (({x, u} : Finset X) : Set X)) : False := by
-  obtain ⟨hne₁, hne₂, hne₃, hne₄, hne₅, hne₆⟩ := ne_of_card_four h
+  obtain ⟨hne₁, hne₂, hne₃, hne₄, hne₅, hne₆⟩ := Finset.ne_of_card_four h
   have hq' : ({x, u, y, v} : Finset X) = {x, y, u, v} := by
     ext z
     simp only [Finset.mem_insert, Finset.mem_singleton]
@@ -387,7 +387,7 @@ theorem corollary4_2_second (hN : N.IsPhylogenetic) (A : Finset X) (hA : 2 ≤ A
   have hAB : ∀ {a b : X}, a ∈ A → b ∈ Aᶜ → a ≠ b := fun ha hb hab =>
     Finset.mem_compl.mp hb (hab ▸ ha)
   have h4 : ({a₁, a₂, b₁, b₂} : Finset X).card = 4 :=
-    TreeMetric.card_four_of_ne hane.symm (hAB ha₁ hb₁) (hAB ha₁ hb₂) (hAB ha₂ hb₁) (hAB ha₂ hb₂) hbne.symm
+    Finset.card_four_of_ne hane.symm (hAB ha₁ hb₁) (hAB ha₁ hb₂) (hAB ha₂ hb₁) (hAB ha₂ hb₂) hbne.symm
   exact ⟨a₂, ha₂, b₂, hb₂, hane, hbne, (not_hasCutSplitOn_iff hN h4).mp hnot⟩
 
 /-- **Corollary 4.3, second sentence** (lines 669-670), completing `corollary4_3`: either `A|B` is a cut-edge split of
@@ -419,7 +419,7 @@ theorem corollary4_3_second (hN : N.IsPhylogenetic) (A : Finset X) {na nb : ℕ}
   have hAB : ∀ {a b : X}, a ∈ A → b ∈ Aᶜ → a ≠ b := fun ha hb hab =>
     Finset.mem_compl.mp hb (hab ▸ ha)
   have h4 : ({a₁, a₂, b₁, b₂} : Finset X).card = 4 :=
-    TreeMetric.card_four_of_ne (fun h => (Finset.mem_sdiff.mp ha₂).2 (h ▸ ha₁)) (hAB ha₁A hb₁B) (hAB ha₁A hb₂B)
+    Finset.card_four_of_ne (fun h => (Finset.mem_sdiff.mp ha₂).2 (h ▸ ha₁)) (hAB ha₁A hb₁B) (hAB ha₁A hb₂B)
       (hAB ha₂A hb₁B) (hAB ha₂A hb₂B) (fun h => (Finset.mem_sdiff.mp hb₂).2 (h ▸ hb₁))
   exact ⟨a₁, ha₁, a₂, ha₂, b₁, hb₁, b₂, hb₂, (not_hasCutSplitOn_iff hN h4).mp hnot⟩
 

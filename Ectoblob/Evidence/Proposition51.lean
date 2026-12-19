@@ -10,6 +10,7 @@ public import Phylogenetics.NMSC.Exchangeability
 public import Phylogenetics.Network.CutHierarchy
 public import Phylogenetics.Network.DeletedArcs
 public import PhyloNetwork.Testing.Defs
+public import PhyloNetwork.Testing.Tails
 public import PhyloNetwork.Level1Blobs
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -171,10 +172,6 @@ private theorem mem_alternatives {s r : QuartetTree X} (h : r.taxa = s.taxa) (hn
     r ∈ s.alternatives := by
   simp [QuartetTree.alternatives, h, hne]
 
-/-- A quartet tree belongs to the trees on its taxa. -/
-private theorem mem_treesOn_taxa (s : QuartetTree X) : s ∈ treesOn s.taxa := by
-  simp [treesOn]
-
 /-- **Proposition 5.1** (`ecto:prop5_1`). Let `N` be a rooted network whose vertices in non-trivial blobs have
 degree two or three. Then Assumption 1 holds under the NMSC, for the numerical parameters with no anomalous
 quartets, in the strict sense of `NoAnomalousQuartets`. The forward direction holds for every network; the degree
@@ -252,7 +249,7 @@ theorem proposition5_1 {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hdeg :
             simp only [QuartetTree.alternatives, Finset.mem_filter] at this
             exact this.2.1
           simp [treesOn, this]
-        rw [huni s (mem_treesOn_taxa s), huni r hrq] at hlt
+        rw [huni s (QuartetTests.mem_treesOn_taxa s), huni r hrq] at hlt
         exact lt_irrefl _ hlt
       · obtain ⟨r, hr, r', hr', hne⟩ : ∃ r ∈ s.alternatives, ∃ r' ∈ s.alternatives, r ≠ r' := by
           have hcard := s.card_alternatives

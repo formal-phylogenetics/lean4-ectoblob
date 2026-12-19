@@ -13,7 +13,7 @@ E2 of the report. Equation (3.3) of the paper, in the proof of Theorem 3.1, says
   `f_m(T) = ∑_{ {a,b,c,d} ∈ S_m, ab|cd displayed on T } p_ab|cd = ∑_{x ∈ ∏ X_i} ∑_{x_g, x_h, x_i, x_j distinct entries of x, x_g x_h|x_i x_j displayed on T} p_{X_g X_h|X_i X_j}`.
 
 The second sum counts a quartet once for each choice of representatives of the blocks it does not use. On a binary tree `T`, with all the probabilities of quartets
-in distinct blocks equal to `c`, the left side is `c` times the number of sets of four taxa in distinct blocks (`starPart_eq_of_const`), and the right side is
+in distinct blocks equal to `c`, the left side is `c` times the number of sets of four taxa in distinct blocks (`vertexPart_eq_of_const`), and the right side is
 `c (∏ |X_i|) C(k, 4)` (`printedRHS_eq_of_const`).
 
 With blocks of sizes `(2, 1, 1, 1, 1)` and `c = 1/3`, this gives `3` and `10/3` (`values_of_const`). The network multispecies coalescent realizes these values, at
@@ -56,16 +56,16 @@ theorem card_filter_displays {T : Finset (Finset X)} (hT : IsBinaryTree T) (R : 
     exact ⟨s, mem_filter.2 ⟨mem_univ _, hst ▸ hR, hd⟩, hst⟩
 
 /-- On a binary tree, with all the values on quartets in distinct blocks equal to `c`, `f_m` is `c` times the number of sets of four taxa in distinct blocks. -/
-theorem starPart_eq_of_const {P : Finset (Finset X)} {w : QuartetTree X → ℝ} {T : Finset (Finset X)}
+theorem vertexPart_eq_of_const {P : Finset (Finset X)} {w : QuartetTree X → ℝ} {T : Finset (Finset X)}
     (hT : IsBinaryTree T) {c : ℝ} (hw : ∀ s : QuartetTree X, InDistinctBlocks P s.taxa → w s = c) :
-    starPart P w T = (((powersetCard 4 (univ : Finset X)).filter (InDistinctBlocks P)).card : ℝ) * c := by
+    vertexPart P w T = (((powersetCard 4 (univ : Finset X)).filter (InDistinctBlocks P)).card : ℝ) * c := by
   have hstep : ∀ s : QuartetTree X, (if InDistinctBlocks P s.taxa ∧ Displays T s then w s else 0) =
       if InDistinctBlocks P s.taxa ∧ Displays T s then c else 0 := by
     intro s
     split_ifs with h
     · exact hw s h.1
     · rfl
-  unfold starPart
+  unfold vertexPart
   simp only [hstep]
   rw [← sum_filter, sum_const, nsmul_eq_mul, card_filter_displays hT (InDistinctBlocks P)]
 
@@ -145,8 +145,8 @@ theorem card_cross : ((powersetCard 4 (univ : Finset (Fin 6))).filter (InDistinc
 side of the printed (3.3) is `3` and the right side `10/3`. -/
 theorem values_of_const {w : QuartetTree (Fin 6) → ℝ} {T : Finset (Finset (Fin 6))} (hT : IsBinaryTree T)
     (hw : ∀ s : QuartetTree (Fin 6), InDistinctBlocks P₀ s.taxa → w s = 1 / 3) :
-    starPart P₀ w T = 3 ∧ printedRHS P₀ w T = 10 / 3 := by
-  rw [starPart_eq_of_const hT hw, printedRHS_eq_of_const P₀_disjoint hT hw, card_cross]
+    vertexPart P₀ w T = 3 ∧ printedRHS P₀ w T = 10 / 3 := by
+  rw [vertexPart_eq_of_const hT hw, printedRHS_eq_of_const P₀_disjoint hT hw, card_cross]
   have h2 : ∏ B ∈ P₀, B.card = 2 := by decide
   have h5 : P₀.card.choose 4 = 5 := by decide
   rw [h2, h5]
@@ -207,7 +207,7 @@ theorem hasTrivialFourBlob_of_inDistinctBlocks {q : Finset (Fin 6)} (hq : q.card
 is `3` and the right side `10/3`. -/
 theorem values_nmsc {θ : MetricData (Fin 7)} (hθ : net.IsMetric θ) {ρ : ℝ} (hρ : 0 ≤ ρ ∧ ρ ≤ 1)
     {T : Finset (Finset (Fin 6))} (hT : IsBinaryTree T) :
-    starPart P₀ (nmscCF net θ ρ) T = 3 ∧ printedRHS P₀ (nmscCF net θ ρ) T = 10 / 3 :=
+    vertexPart P₀ (nmscCF net θ ρ) T = 3 ∧ printedRHS P₀ (nmscCF net θ ρ) T = 10 / 3 :=
   values_of_const hT fun s hs =>
     NMSC.trivial_uniform net_isPhylogenetic hθ hρ s.taxa s.card_taxa
       (hasTrivialFourBlob_of_inDistinctBlocks s.card_taxa hs) s (mem_treesOn.2 rfl)
@@ -223,7 +223,7 @@ theorem caterpillar_isBinaryTree : IsBinaryTree caterpillar :=
 def Equation33Printed : Prop :=
   ∀ {V E X : Type} [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] (N : RootedNetwork V E X) (_ : N.IsPhylogenetic) (θ : MetricData E) (_ : N.IsMetric θ) (ρ : ℝ) (_ : 0 ≤ ρ ∧ ρ ≤ 1)
     (P : Finset (Finset X)) (_ : P ∈ multifurcations (treeOfBlobs N)) (T : Finset (Finset X)) (_ : IsBinaryTree T),
-    starPart P (nmscCF N θ ρ) T = printedRHS P (nmscCF N θ ρ) T
+    vertexPart P (nmscCF N θ ρ) T = printedRHS P (nmscCF N θ ρ) T
 
 /-- (`ecto:eq3_3_false`) **E2 of the report: equation (3.3) as printed is false**, under the network multispecies coalescent, at the multifurcation of `net`. The left side is `3`, and the
 right side `10/3`. -/

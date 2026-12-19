@@ -243,13 +243,13 @@ theorem displayed_converse {θ : MetricData (Fin 11)} (hθ : net.IsMetric θ) :
       rcases hx with rfl | rfl <;> decide
     have hm₁ : quartetTree 0 2 1 x h₁' ∈ treesOn ({0, 1, 2, x} : Finset (Fin 5)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [taxa_quartetTree, ht₁]
+      rw [quartetTree_taxa, ht₁]
     have hm₂ : quartetTree 1 2 0 x h₂' ∈ treesOn ({0, 1, 2, x} : Finset (Fin 5)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [taxa_quartetTree, ht₂]
+      rw [quartetTree_taxa, ht₂]
     have hm₃ : quartetTree 0 1 2 x hq ∈ treesOn ({0, 1, 2, x} : Finset (Fin 5)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [taxa_quartetTree]
+      rw [quartetTree_taxa]
     have h12 : quartetTree 0 2 1 x h₁' ≠ quartetTree 1 2 0 x h₂' := by
       intro h
       have := congrArg Subtype.val h
@@ -272,10 +272,10 @@ theorem displayed_converse {θ : MetricData (Fin 11)} (hθ : net.IsMetric θ) :
     rcases TreeOfBlobs.FinNetwork.Binary.uh_or_vh c with h | h
     · refine ⟨_, ?_, TreeOfBlobs.FinNetwork.Binary.displays_of_uh h hx h₁'⟩
       refine QuartetTree.mem_alternatives.2 ⟨?_, h13.symm⟩
-      rw [taxa_quartetTree, taxa_quartetTree, ht₁]
+      rw [quartetTree_taxa, quartetTree_taxa, ht₁]
     · refine ⟨_, ?_, TreeOfBlobs.FinNetwork.Binary.displays_of_vh h hx h₂'⟩
       refine QuartetTree.mem_alternatives.2 ⟨?_, h23.symm⟩
-      rw [taxa_quartetTree, taxa_quartetTree, ht₂]
+      rw [quartetTree_taxa, quartetTree_taxa, ht₂]
 
 /-- (`ecto:thm8_2_displayed_binary`) **The counterexample on a binary network.** At all valid parameters of the network, under the displayed tree model, both
 directions of Assumption 1 hold, and `T₀` resolves the tree of blobs. On `T₀`, at any levels `α_n ≤ 1`, `β_n → 0` from above
@@ -361,7 +361,7 @@ theorem not_isBinary : ¬ net.IsBinary := by
   rintro ⟨_, h⟩
   have h₁ := h 10 (by decide)
   unfold DirectedMultigraph.outdegree DirectedMultigraph.indegree at h₁
-  rw [ncard_setOf_eq_card_filter (fun e => net.graph.source e = 10), ncard_setOf_eq_card_filter (fun e => net.graph.target e = 10)] at h₁
+  rw [Set.ncard_setOf_eq_card_filter (fun e => net.graph.source e = 10), Set.ncard_setOf_eq_card_filter (fun e => net.graph.target e = 10)] at h₁
   exact absurd (h₁ (by decide)) (by decide)
 
 /-- Its trivial 4-blobs: `x, d, e, f` with `x ∈ {a, b, c}`. -/
@@ -438,7 +438,7 @@ theorem displays_of_uh {c : net.ParentChoice} (huh : (8 : Fin 12) ∉ net.delete
     · exact mem_displayedCluster.2 (Relation.ReflTransGen.head ⟨8, huh, rfl, rfl⟩
         (Relation.ReflTransGen.single ⟨11, h₁₁, rfl, rfl⟩))
   · have hr : lf y ∈ desc 7 := tables.reaches_iff.1 (mem_displayedCluster.1 hy).reaches
-    rw [taxa_quartetTree] at hyt
+    rw [quartetTree_taxa] at hyt
     simp only [mem_insert, mem_singleton] at hyt hyP
     clear hy
     rcases hx with rfl | rfl | rfl <;> revert y <;> decide
@@ -459,7 +459,7 @@ theorem displays_of_vh {c : net.ParentChoice} (hvh : (10 : Fin 12) ∉ net.delet
     · exact mem_displayedCluster.2 (Relation.ReflTransGen.head ⟨10, hvh, rfl, rfl⟩
         (Relation.ReflTransGen.single ⟨11, h₁₁, rfl, rfl⟩))
   · have hr : lf y ∈ desc 8 := tables.reaches_iff.1 (mem_displayedCluster.1 hy).reaches
-    rw [taxa_quartetTree] at hyt
+    rw [quartetTree_taxa] at hyt
     simp only [mem_insert, mem_singleton] at hyt hyP
     clear hy
     rcases hx with rfl | rfl | rfl <;> revert y <;> decide
@@ -512,13 +512,13 @@ theorem displayed_converse {θ : MetricData (Fin 12)} (hθ : net.IsMetric θ) :
       rcases hx with rfl | rfl | rfl <;> decide
     have hm₁ : quartetTree 0 2 1 x h₁' ∈ treesOn ({0, 1, 2, x} : Finset (Fin 6)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [taxa_quartetTree, ht₁]
+      rw [quartetTree_taxa, ht₁]
     have hm₂ : quartetTree 1 2 0 x h₂' ∈ treesOn ({0, 1, 2, x} : Finset (Fin 6)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [taxa_quartetTree, ht₂]
+      rw [quartetTree_taxa, ht₂]
     have hm₃ : quartetTree 0 1 2 x hq ∈ treesOn ({0, 1, 2, x} : Finset (Fin 6)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [taxa_quartetTree]
+      rw [quartetTree_taxa]
     have h12 : quartetTree 0 2 1 x h₁' ≠ quartetTree 1 2 0 x h₂' := by
       intro h
       have := congrArg Subtype.val h
@@ -541,10 +541,10 @@ theorem displayed_converse {θ : MetricData (Fin 12)} (hθ : net.IsMetric θ) :
     rcases uh_or_vh c with h | h
     · refine ⟨_, ?_, displays_of_uh h hx h₁'⟩
       refine QuartetTree.mem_alternatives.2 ⟨?_, h13.symm⟩
-      rw [taxa_quartetTree, taxa_quartetTree, ht₁]
+      rw [quartetTree_taxa, quartetTree_taxa, ht₁]
     · refine ⟨_, ?_, displays_of_vh h hx h₂'⟩
       refine QuartetTree.mem_alternatives.2 ⟨?_, h23.symm⟩
-      rw [taxa_quartetTree, taxa_quartetTree, ht₂]
+      rw [quartetTree_taxa, quartetTree_taxa, ht₂]
 
 /-- No quartet around an edge of `T₀` has a trivial 4-blob: the edges of `T₀` have two taxa of such a quartet on each side. -/
 theorem not_trivial_of_mem_multipartition {B : Finset (Fin 6)} (hB : B ∈ internalSides T₀)

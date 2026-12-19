@@ -391,22 +391,6 @@ theorem eq_or_eq_of_outdegree_le_two {w : V} (hout : N.graph.outdegree w ≤ 2) 
   unfold DirectedMultigraph.outdegree at hout
   omega
 
-omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
-/-- A binary network has outdegree at most two. -/
-theorem outdegree_le_two (hN : N.IsPhylogenetic) (hB : N.IsBinary) (v : V) : N.graph.outdegree v ≤ 2 := by
-  by_cases hv : v = N.root
-  · rw [hv, hB.1]
-  · by_cases h0 : N.graph.outdegree v = 0
-    · omega
-    · have := hB.2 v hv h0
-      have := hN.nonroot_indegree v hv
-      omega
-
-omit [Fintype V] [Fintype E] [DecidableEq X] in
-/-- The cluster of the root has all the taxa. -/
-theorem displayedCluster_root (hN : N.IsPhylogenetic) (c : N.ParentChoice) : N.displayedCluster c N.root = univ :=
-  eq_univ_of_forall fun _ => mem_displayedCluster.2 ((isDeletion_deletedArcs hN c).root_reachesOff hN _)
-
 omit [Fintype V] [DecidableEq X] in
 /-- A vertex with two taxa below it is not a taxon. -/
 theorem ne_leaf_of_mem_of_mem (hN : N.IsPhylogenetic) {c : N.ParentChoice} {w : V} {x y : X}
@@ -436,7 +420,7 @@ theorem hasPositiveEdges_of_isBinary [DecidableEq X] (hN : N.IsPhylogenetic) (hB
   have hw' : N.displayedCluster c w = N.displayedCluster c u := hw
   have hwr : w ≠ N.root := by
     rintro rfl
-    rw [← hw', displayedCluster_root hN c] at h₂
+    rw [← hw', RootedNetwork.displayedCluster_root hN c] at h₂
     simp at h₂
   obtain ⟨x, hx, y, hy, hxy⟩ := one_lt_card.1 (by rwa [← hw'] at h₁ : 1 < #(N.displayedCluster c w))
   have hint := ne_leaf_of_mem_of_mem hN hx hy hxy
@@ -493,7 +477,7 @@ theorem isBinaryTree_displayedSides_of_isBinary [Nonempty X] (hN : N.IsPhylogene
   refine isBinaryTree_of_forall_displays (isUnrootedTree_displayedSides hN c) fun q hq => ?_
   obtain ⟨w, hw, hlow⟩ := exists_lowest hN (S := {w | 3 ≤ #(N.displayedCluster c w ∩ q)}) ⟨N.root, by
     change 3 ≤ #(N.displayedCluster c N.root ∩ q)
-    rw [displayedCluster_root hN c, univ_inter, hq]
+    rw [RootedNetwork.displayedCluster_root hN c, univ_inter, hq]
     omega⟩
   have hw' : 3 ≤ #(N.displayedCluster c w ∩ q) := hw
   have hle : ∀ f, N.graph.source f = w → #(N.displayedCluster c (N.graph.target f) ∩ q) ≤ 2 := fun f hs => by
@@ -520,7 +504,7 @@ theorem isBinaryTree_displayedSides_of_isBinary [Nonempty X] (hN : N.IsPhylogene
     obtain ⟨hzx, hz'⟩ := mem_erase.1 hz
     obtain ⟨hzc, hzq⟩ := mem_inter.1 hz'
     obtain ⟨k, -, hks, hkz⟩ := exists_kept_child hzc (hint z)
-    rcases eq_or_eq_of_outdegree_le_two (outdegree_le_two hN hB w) hfs hgs hks hfg with rfl | rfl
+    rcases eq_or_eq_of_outdegree_le_two (outdegree_le_two_of_isBinary hN hB w) hfs hgs hks hfg with rfl | rfl
     · exact absurd (huniq z (mem_inter.2 ⟨hkz, hzq⟩)) hzx
     · exact mem_inter.2 ⟨hkz, hzq⟩
   have hc := card_le_card hsub
@@ -586,17 +570,10 @@ theorem choiceCoords_of_ne (hN : N.IsPhylogenetic) (c : N.ParentChoice) {v : V} 
     choiceCoords hN c v = (c ⟨v, h⟩).val :=
   dite_eq_left h
 
-omit [Fintype V] [Fintype E] [DecidableEq X] [Fintype X] in
-/-- A vertex with two parents is not the root. -/
-theorem ne_root_of_two_le_indegree (hN : N.IsPhylogenetic) {v : V} (hv : 2 ≤ N.graph.indegree v) : v ≠ N.root := by
-  rintro rfl
-  have := hN.root_indegree
-  omega
-
 omit [Fintype V] [DecidableEq X] [Fintype X] [Fintype E] in
 theorem isParentChoice_choiceCoords [Fintype V] [Fintype E] (hN : N.IsPhylogenetic) (c : N.ParentChoice) :
     IsParentChoice N (choiceCoords hN c) := fun v hv => by
-  have hr := ne_root_of_two_le_indegree hN hv
+  have hr := RootedNetwork.ne_root_of_two_le_indegree hN hv
   rw [choiceCoords_of_ne hN c hr]
   exact (c ⟨v, hr⟩).property
 
@@ -606,7 +583,7 @@ theorem coordMetric_choiceCoords_zero (hN : N.IsPhylogenetic) (c : N.ParentChoic
     coordMetric N (choiceCoords hN c) ℓ 0 = N.choiceMetric ⟨ℓ, γ⟩ c := by
   refine metricData_ext rfl (funext fun e => ?_)
   by_cases he : N.IsHybridArc e
-  · have hr := ne_root_of_two_le_indegree hN he
+  · have hr := RootedNetwork.ne_root_of_two_le_indegree hN he
     by_cases hde : e = choiceCoords hN c (N.graph.target e)
     · rw [coordMetric_inheritance_of_eq he hde]
       have hkey : ∀ f, f = (c ⟨N.graph.target e, hr⟩).val → (N.choiceMetric ⟨ℓ, γ⟩ c).inheritance f = 1 := by
@@ -1025,12 +1002,12 @@ theorem isPhylogenetic_fourCycle : fourCycle.IsPhylogenetic := by
 theorem isBinary_fourCycle : fourCycle.IsBinary := by
   refine ⟨?_, fun w hw hout => ?_⟩
   · unfold DirectedMultigraph.outdegree
-    rw [ncard_setOf_eq_card_filter]
+    rw [Set.ncard_setOf_eq_card_filter]
     decide
   · unfold DirectedMultigraph.outdegree at hout
     unfold DirectedMultigraph.indegree DirectedMultigraph.outdegree
-    rw [ncard_setOf_eq_card_filter] at hout
-    rw [ncard_setOf_eq_card_filter, ncard_setOf_eq_card_filter]
+    rw [Set.ncard_setOf_eq_card_filter] at hout
+    rw [Set.ncard_setOf_eq_card_filter, Set.ncard_setOf_eq_card_filter]
     revert hw hout
     cases w <;> decide
 
@@ -1097,7 +1074,7 @@ theorem displayedSides_choiceU_ne : fourCycle.displayedSides choiceU ≠ fourCyc
   have hd := displays_choiceV
   rw [← h] at hd
   have heq := (isUnrootedTree_displayedSides isPhylogenetic_fourCycle choiceU).displays_unique displays_choiceU hd
-    ((taxa_eq_univ _).trans (taxa_eq_univ _).symm)
+    ((QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _).trans (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _).symm)
   exact absurd heq (by decide)
 
 /-- **Observation (3), hypothesis-free, on the 4-cycle network**: for every inheritance correlation and all positive
@@ -1196,7 +1173,7 @@ theorem displays_choiceE₁ : Displays (N₁.displayedSides choiceE₁) abcd := 
 /-- It is binary, as a tree. -/
 theorem isBinaryTree_choiceE₁ : IsBinaryTree (N₁.displayedSides choiceE₁) :=
   isBinaryTree_of_forall_displays (isUnrootedTree_displayedSides isPhylogenetic_N₁ _) fun q hq =>
-    ⟨abcd, mem_treesOn.2 ((taxa_eq_univ _).trans (eq_univ_of_card q (by simpa using hq)).symm), displays_choiceE₁⟩
+    ⟨abcd, mem_treesOn.2 ((QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _).trans (eq_univ_of_card q (by simpa using hq)).symm), displays_choiceE₁⟩
 
 /-- The binary tree `ac|bd`. -/
 abbrev treeAC : Finset (Finset (Fin 4)) := unroot (quartetHierarchy {0, 2})
@@ -1214,7 +1191,7 @@ theorem isMQSOptimal_treeAC {p : QuartetTree (Fin 4) → ℝ} (hp : ∀ r, p r =
 /-- `ac|bd` does not resolve the displayed tree of `N₁`. -/
 theorem not_subset_treeAC : ¬ N₁.displayedSides choiceE₁ ⊆ treeAC := fun hsub => by
   have := isBinaryTree_treeAC.isUnrootedTree.displays_unique (displays_choiceE₁.mono hsub) displays_treeAC
-    ((taxa_eq_univ _).trans (taxa_eq_univ _).symm)
+    ((QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _).trans (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _).symm)
   exact absurd this (by decide)
 
 /-- Lengths with both hybrid arcs of length `0`. -/
@@ -1223,12 +1200,12 @@ def zeroLengths : E₁ → ℝ
 
 theorem isHybridArc_e₁ : N₁.IsHybridArc .e₁ := by
   unfold IsHybridArc DirectedMultigraph.indegree
-  rw [ncard_setOf_eq_card_filter]
+  rw [Set.ncard_setOf_eq_card_filter]
   decide
 
 theorem isHybridArc_e₂ : N₁.IsHybridArc .e₂ := by
   unfold IsHybridArc DirectedMultigraph.indegree
-  rw [ncard_setOf_eq_card_filter]
+  rw [Set.ncard_setOf_eq_card_filter]
   decide
 
 /-- Valid parameters with hybrid arcs of length `0`: all concordance factors are `1/3`, and `ac|bd` is optimal, whatever

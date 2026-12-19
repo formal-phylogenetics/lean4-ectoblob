@@ -4,6 +4,7 @@ public import Phylogenetics.Network.Cuts
 public import Phylogenetics.Tree.Splits
 public import Phylogenetics.Network.CutHierarchy
 public import PhyloNetwork.InducedSplits
+public import PhyloNetwork.Level1Blobs
 public import Ectoblob.CutEdgeSplits.Theorem41
 
 /-!
@@ -48,69 +49,14 @@ variable {V E X : Type*} {N : RootedNetwork V E X}
 
 /-! ### Paths and domination -/
 
-theorem reaches_of_avoiding {e : E} {u w : V} (h : N.AvoidingReach e u w) :
-    N.graph.Reaches u w := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hf ih =>
-    obtain ⟨f, _, hs, ht⟩ := hf
-    exact ih.tail ⟨f, hs, ht⟩
-
-/-- A path either avoids the arc `g` or passes through it. -/
-theorem reaches_split (g : E) {u w : V} (h : N.graph.Reaches u w) :
-    N.AvoidingReach g u w ∨
-      (N.graph.Reaches u (N.graph.source g) ∧ N.graph.Reaches (N.graph.target g) w) := by
-  induction h with
-  | refl => exact Or.inl Relation.ReflTransGen.refl
-  | tail _ hf ih =>
-    obtain ⟨f, hs, ht⟩ := hf
-    rcases ih with ih | ⟨h1, h2⟩
-    · by_cases hfg : f = g
-      · subst hfg
-        right
-        refine ⟨?_, ?_⟩
-        · rw [hs]; exact reaches_of_avoiding ih
-        · rw [ht]; exact Relation.ReflTransGen.refl
-      · exact Or.inl (ih.tail ⟨f, hfg, hs, ht⟩)
-    · exact Or.inr ⟨h1, h2.tail ⟨f, hs, ht⟩⟩
-
-/-- A path avoiding `e` either avoids `g`, or passes through `g` while avoiding `e`. -/
-theorem avoiding_split (e g : E) {u w : V} (h : N.AvoidingReach e u w) :
-    N.AvoidingReach g u w ∨
-      (N.AvoidingReach e u (N.graph.source g) ∧ N.AvoidingReach e (N.graph.target g) w) := by
-  induction h with
-  | refl => exact Or.inl Relation.ReflTransGen.refl
-  | tail hp hf ih =>
-    obtain ⟨f, hfe, hs, ht⟩ := hf
-    rcases ih with ih | ⟨h1, h2⟩
-    · by_cases hfg : f = g
-      · subst hfg
-        right
-        refine ⟨?_, ?_⟩
-        · rw [hs]; exact hp
-        · rw [ht]; exact Relation.ReflTransGen.refl
-      · exact Or.inl (ih.tail ⟨f, hfg, hs, ht⟩)
-    · exact Or.inr ⟨h1, h2.tail ⟨f, hfe, hs, ht⟩⟩
-
-theorem not_reaches_target_source (hN : N.IsPhylogenetic) (e : E) :
-    ¬ N.graph.Reaches (N.graph.target e) (N.graph.source e) := fun h =>
-  hN.acyclic (N.graph.source e) (Relation.TransGen.head' ⟨e, rfl, rfl⟩ h)
-
-theorem reaches_arc (e : E) : N.graph.Reaches (N.graph.source e) (N.graph.target e) :=
-  Relation.ReflTransGen.single ⟨e, rfl, rfl⟩
-
 /-- Two arcs dominating a taxon are comparable. -/
 theorem dominates_comparable (hN : N.IsPhylogenetic) {e g : E} {x : X} (he : N.Dominates e x)
     (hg : N.Dominates g x) :
     e = g ∨ N.graph.Reaches (N.graph.target e) (N.graph.source g) ∨
       N.graph.Reaches (N.graph.target g) (N.graph.source e) := by
-  rcases reaches_split g (hN.root_reaches (N.graph.source e)) with h1 | ⟨_, h1⟩
-  · rcases reaches_split g (Dominates.isBelow hN he) with h2 | ⟨h2, _⟩
-    · by_cases heg : e = g
-      · exact Or.inl heg
-      · exact absurd ((h1.tail ⟨e, heg, rfl, rfl⟩).trans h2) hg
-    · exact Or.inr (Or.inl h2)
-  · exact Or.inr (Or.inr h1)
+  by_cases heg : e = g
+  · exact Or.inl heg
+  · exact Or.inr (Dominates.reaches_or_reaches hN he hg heg)
 
 /-- An arc above `g` that dominates a taxon below `g` also dominates whatever `g` dominates. -/
 theorem dominates_of_above (hN : N.IsPhylogenetic) {e g : E} {x y : X}
@@ -119,13 +65,13 @@ theorem dominates_of_above (hN : N.IsPhylogenetic) {e g : E} {x y : X}
   intro h
   have heg : g ≠ e := by
     rintro rfl
-    exact not_reaches_target_source hN g hab
+    exact hN.not_reaches_target_source g hab
   rcases avoiding_split e g h with h' | ⟨h1, _⟩
   · exact hgy h'
   · rcases reaches_split e (Dominates.isBelow hN hgx) with h2 | ⟨h2, _⟩
     · exact he ((h1.tail ⟨g, heg, rfl, rfl⟩).trans h2)
-    · exact not_reaches_target_source hN e
-        (hab.trans ((reaches_arc g).trans h2))
+    · exact hN.not_reaches_target_source e
+        (hab.trans ((Level1.reaches_of_arc _ g).trans h2))
 
 /-- A path from a vertex satisfying `P` to one that does not contains an arc leaving `P`. -/
 theorem exists_exit_reaches (P : V → Prop) {u : V} {x : X}
@@ -156,7 +102,7 @@ theorem exists_exit_avoiding (P : V → Prop) {e : E} {u : V} {x : X}
     · rw [ht] at hb
       exact ih hb
     · refine ⟨f, hfe, ?_, ?_, hb⟩
-      · rw [ht]; exact reaches_of_avoiding hbc
+      · rw [ht]; exact AvoidingReach.reaches hbc
       · rw [hs]; exact hu
 
 /-! ### Hubs -/
@@ -235,10 +181,10 @@ theorem not_two_enters (hN : N.IsPhylogenetic) {q : Finset X} {v : V} {x y z : X
   rcases dominates_comparable hN (he.2.1 z hz hzx) (hf.2.1 z hz hzy) with h | h | h
   · subst h
     exact he.2.2 (Dominates.isBelow hN (hf.2.1 x hx hxy))
-  · refine not_reaches_target_source hN f ?_
+  · refine hN.not_reaches_target_source f ?_
     rw [hf.1, ← he.1]
     exact h
-  · refine not_reaches_target_source hN e ?_
+  · refine hN.not_reaches_target_source e ?_
     rw [he.1, ← hf.1]
     exact h
 
@@ -257,7 +203,7 @@ theorem exists_leaves (hN : N.IsPhylogenetic) {q : Finset X} {v : V} (hv : IsHub
 
 theorem Leaves.isBelow_of_reaches (hN : N.IsPhylogenetic) {q : Finset X} {v : V} {x : X} {e g : E}
     (he : Leaves N q v x e) (hg : N.graph.Reaches (N.graph.target g) v) : N.IsBelow g x :=
-  hg.trans ((he.1 ▸ reaches_arc e).trans (Dominates.isBelow hN he.2.1))
+  hg.trans ((he.1 ▸ Level1.reaches_of_arc _ e).trans (Dominates.isBelow hN he.2.1))
 
 /-- An arc dominating two taxa of a hub with a third one is above the hub. -/
 theorem reaches_hub_of_dominates (hN : N.IsPhylogenetic) {q : Finset X} {v : V} (hv : IsHub N q v)
@@ -270,7 +216,7 @@ theorem reaches_hub_of_dominates (hN : N.IsPhylogenetic) {q : Finset X} {v : V} 
     rcases dominates_comparable hN hf.2.1 hgx with h | h | h
     · subst h
       exact absurd (Dominates.isBelow hN hgy) (hf.2.2 y hy hyx)
-    · exact absurd (h.trans ((reaches_arc g).trans (Dominates.isBelow hN hgy)))
+    · exact absurd (h.trans ((Level1.reaches_of_arc _ g).trans (Dominates.isBelow hN hgy)))
         (hf.2.2 y hy hyx)
     · rw [← hf.1]; exact h
   rcases exists_leaves hN hv h₁ h₂ h₃ h₁₂ h₁₃ h₂₃ with ⟨f, hf⟩ | ⟨f, hf⟩
@@ -362,7 +308,7 @@ theorem not_rdom_of_isStray (hN : N.IsPhylogenetic) {q : Finset X} {v : V} (hv :
     · refine hf.2.2 ?_
       show N.graph.Reaches _ _
       rw [hf.1]
-      exact hvg.trans ((reaches_arc g).trans (Dominates.isBelow hN g₃))
+      exact hvg.trans ((Level1.reaches_of_arc _ g).trans (Dominates.isBelow hN g₃))
 
 /-- A stray taxon gives no trivial 4-blob with three taxa of the hub. -/
 theorem not_isHub_of_isStray (hN : N.IsPhylogenetic) {q q' : Finset X} {u v : V} (hv : IsHub N q v)
@@ -381,18 +327,18 @@ theorem not_isHub_of_isStray (hN : N.IsPhylogenetic) {q q' : Finset X} {u v : V}
 /-- A taxon below, but not dominated by, a bridge leaving the hub is stray. -/
 theorem isStray_of_leaves (hN : N.IsPhylogenetic) {q : Finset X} {v : V} {c w : X} {e : E}
     (he : Leaves N q v c e) (hb : N.IsBelow e w) (hd : ¬ N.Dominates e w) : IsStray N v w := by
-  refine ⟨(he.1 ▸ reaches_arc e).trans hb, fun f hf hfw => ?_⟩
+  refine ⟨(he.1 ▸ Level1.reaches_of_arc _ e).trans hb, fun f hf hfw => ?_⟩
   have hef : e ≠ f := by
     rintro rfl
     exact hd hfw
   have h1 : N.AvoidingReach f N.root v := by
     rcases reaches_split f (hN.root_reaches v) with h | ⟨_, h⟩
     · exact h
-    · exact absurd (hf ▸ h) (not_reaches_target_source hN f)
+    · exact absurd (hf ▸ h) (hN.not_reaches_target_source f)
   rcases reaches_split f hb with h2 | ⟨h2, _⟩
   · have : N.AvoidingReach f N.root (N.graph.target e) := h1.tail ⟨e, hef, he.1, rfl⟩
     exact hfw (this.trans h2)
-  · refine not_reaches_target_source hN e ?_
+  · refine hN.not_reaches_target_source e ?_
     rw [he.1, ← hf]
     exact h2
 
@@ -409,10 +355,10 @@ theorem isStray_of_enters (hN : N.IsPhylogenetic) {q : Finset X} {v : V} (hv : I
   · rw [hf] at h1
     obtain ⟨g, hg | hg⟩ := hv y hy
     · have hvy : N.graph.Reaches v (N.leaf y) :=
-        (hg.1 ▸ reaches_arc g).trans (Dominates.isBelow hN hg.2.1)
+        (hg.1 ▸ Level1.reaches_of_arc _ g).trans (Dominates.isBelow hN hg.2.1)
       rcases reaches_split e hvy with h2 | ⟨h2, _⟩
       · exact he.2.1 y hy hyc (h1.trans h2)
-      · refine not_reaches_target_source hN e ?_
+      · refine hN.not_reaches_target_source e ?_
         rw [he.1]
         exact h2
     · exact not_two_enters hN hy hz hyc.symm.symm hzy hzc hg he
@@ -640,20 +586,20 @@ theorem false_of_isStray (hN : N.IsPhylogenetic) {T : Finset (Finset X)} (hT : I
   by_cases hwP : w ∈ P
   · rcases hcd.or hT hP w with hs | hs
     · have hq : 1 < ({a, b, w, c} : Finset X).card := by
-        rw [TreeMetric.card_four_of_ne hab.1 hwa.symm hac hwb.symm hbc hwc]; omega
+        rw [Finset.card_four_of_ne hab.1 hwa.symm hac hwb.symm hbc hwc]; omega
       exact finish ma mb mc hab.1 hac hbc (by simp) (by simp) (by simp) (by simp) hq
         ((hall a b w c ha hb hwP hc hab hs).imp id RDom.swap)
     · have hq : 1 < ({a, b, w, d} : Finset X).card := by
-        rw [TreeMetric.card_four_of_ne hab.1 hwa.symm had hwb.symm hbd hwd]; omega
+        rw [Finset.card_four_of_ne hab.1 hwa.symm had hwb.symm hbd hwd]; omega
       exact finish ma mb md hab.1 had hbd (by simp) (by simp) (by simp) (by simp) hq
         ((hall a b w d ha hb hwP hd hab hs).imp id RDom.swap)
   · rcases hab.or hT hP' w with hs | hs
     · have hq : 1 < ({w, a, c, d} : Finset X).card := by
-        rw [TreeMetric.card_four_of_ne hwa hwc hwd hac had hcd.1]; omega
+        rw [Finset.card_four_of_ne hwa hwc hwd hac had hcd.1]; omega
       exact finish mc md ma hcd.1 hac.symm had.symm (by simp) (by simp) (by simp) (by simp) hq
         ((hall w a c d hwP ha hc hd hs hcd).imp id (fun h => h.symm.swap))
     · have hq : 1 < ({w, b, c, d} : Finset X).card := by
-        rw [TreeMetric.card_four_of_ne hwb hwc hwd hbc hbd hcd.1]; omega
+        rw [Finset.card_four_of_ne hwb hwc hwd hbc hbd hcd.1]; omega
       exact finish mc md mb hcd.1 hbc.symm hbd.symm (by simp) (by simp) (by simp) (by simp) hq
         ((hall w b c d hwP hb hc hd hs hcd).imp id (fun h => h.symm.swap))
 
@@ -675,7 +621,7 @@ theorem false_of_adjacent (hN : N.IsPhylogenetic) {T : Finset (Finset X)}
   have had : a ≠ d := fun h => ha (h ▸ hd)
   have hbc : b ≠ c := fun h => hb (h ▸ hc)
   have hbd : b ≠ d := fun h => hb (h ▸ hd)
-  have hcard := TreeMetric.card_four_of_ne hab.1 hac had hbc hbd hcd.1
+  have hcard := Finset.card_four_of_ne hab.1 hac had hbc hbd hcd.1
   have ma : a ∈ ({a, b, c, d} : Finset X) := by simp
   have mb : b ∈ ({a, b, c, d} : Finset X) := by simp
   have mc : c ∈ ({a, b, c, d} : Finset X) := by simp
@@ -733,7 +679,7 @@ theorem false_of_adjacent (hN : N.IsPhylogenetic) {T : Finset (Finset X)}
         refine he.2.2 ?_
         show N.graph.Reaches _ _
         rw [hvd']
-        exact hvg.trans ((reaches_arc g).trans (Dominates.isBelow hN g₁))
+        exact hvg.trans ((Level1.reaches_of_arc _ g).trans (Dominates.isBelow hN g₁))
     by_cases hall' : ∀ x, N.IsBelow e x → N.Dominates e x
     · have hab' := Dominates.isBelow hN (he.2.1 a ma hac)
       have hdb' := Dominates.isBelow hN (he.2.1 d md hcd.1.symm)
@@ -788,7 +734,7 @@ theorem exists_mem_multipartitionQuartets {T : Finset (Finset X)} (hT : IsSplitF
   have h₁₄ : a ≠ d := fun h => hd' (h ▸ ha)
   have h₂₃ : b ≠ c := fun h => hc' (h ▸ hb)
   have h₂₄ : b ≠ d := fun h => hd' (h ▸ hb)
-  exact ⟨_, quartetTree_mem (TreeMetric.card_four_of_ne hab.1 h₁₃ h₁₄ h₂₃ h₂₄ hcd.1) ha hb hc' hd' hab hcd⟩
+  exact ⟨_, quartetTree_mem (Finset.card_four_of_ne hab.1 h₁₃ h₁₄ h₂₃ h₂₄ hcd.1) ha hb hc' hd' hab hcd⟩
 
 end Trees
 
@@ -835,13 +781,13 @@ theorem falseEdge_witness (hN : N.IsPhylogenetic) {T₀ : Finset (Finset X)}
     have h₁₄ : x₁ ≠ x₄ := fun h => h₄ (h ▸ h₁)
     have h₂₃ : x₂ ≠ x₃ := fun h => h₃ (h ▸ h₂)
     have h₂₄ : x₂ ≠ x₄ := fun h => h₄ (h ▸ h₂)
-    have hc := TreeMetric.card_four_of_ne h₁₂.1 h₁₃ h₁₄ h₂₃ h₂₄ h₃₄.1
+    have hc := Finset.card_four_of_ne h₁₂.1 h₁₃ h₁₄ h₂₃ h₂₄ h₃₄.1
     have hm := quartetTree_mem hc h₁ h₂ h₃ h₄ h₁₂ h₃₄
     by_cases hr : InducedCutSplit N (quartetTree x₁ x₂ x₃ x₄ hc)
     · exact Or.inr (rdom_of_hasCutSplitOn hN h₁₃ h₁₄ h₂₃ h₂₄
         (hasCutSplitOn_of_inducedCutSplit hc hr))
     · have := hcon _ hm hr
-      rw [taxa_quartetTree] at this
+      rw [quartetTree_taxa _ _ _ _] at this
       exact Or.inl this
   have hallA : ∀ x₁ x₂ x₃ x₄, x₁ ∉ A → x₂ ∉ A → x₃ ∈ A → x₄ ∈ A → Sep T₀ Aᶜ x₁ x₂ → Sep T₀ A x₃ x₄ →
       HasTrivialFourBlob N {x₁, x₂, x₃, x₄} ∨ RDom N x₁ x₂ x₃ x₄ := by
@@ -866,14 +812,14 @@ theorem falseEdge_witness (hN : N.IsPhylogenetic) {T₀ : Finset (Finset X)}
     have h₁₄ : a₀ ≠ d₀ := fun h => hd₀' (h ▸ ha₀)
     have h₂₃ : b₀ ≠ c₀ := fun h => hc₀' (h ▸ hb₀)
     have h₂₄ : b₀ ≠ d₀ := fun h => hd₀' (h ▸ hb₀)
-    have hc := TreeMetric.card_four_of_ne hab₀.1 h₁₃ h₁₄ h₂₃ h₂₄ hcd₀.1
+    have hc := Finset.card_four_of_ne hab₀.1 h₁₃ h₁₄ h₂₃ h₂₄ hcd₀.1
     have := hcon _ (quartetTree_mem hc ha₀ hb₀ hc₀' hd₀' hab₀ hcd₀)
       (fun hr => hbad (hasCutSplitOn_of_inducedCutSplit hc hr))
-    rwa [taxa_quartetTree] at this
+    rwa [quartetTree_taxa _ _ _ _] at this
   -- a quartet that is not, by hypothesis
   obtain ⟨s, hs, hns⟩ := hns
   obtain ⟨a₁, b₁, c₁, d₁, hc₁, rfl, ha₁, hb₁, hc₁', hd₁', hab₁, hcd₁⟩ := exists_tuple hs
-  rw [taxa_quartetTree] at hns
+  rw [quartetTree_taxa _ _ _ _] at hns
   have hsub := hT₀.2
   have hc₀' := mem_compl.1 hc₀
   have hd₀' := mem_compl.1 hd₀

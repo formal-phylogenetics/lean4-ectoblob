@@ -13,37 +13,37 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Phylogenetics"
 git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
-rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
+rev = "20f36114cc17a2e4a40c12185693c7ceef19c1ce"
 
 # The hub above this paper's: what the papers on network estimation share.
 [[require]]
 name = "PhyloNetwork"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-network"
-rev = "b50faaff58b25bb82738ceda317768bdbd857111"
+rev = "6aed3ba9d8bad383dbc1d65da8eb1ca54e4ef6aa"
 
 # The hub of the tree-of-blobs papers: what only they share.
 [[require]]
 name = "TreeOfBlobs"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-tree-of-blobs"
-rev = "7cd38af93087fc41c305e27e19011d25f429d783"
+rev = "7063fc7b1fc63446045324210ffbed01bec0950c"
 
 # Allman, Baños, Mitchell, Rhodes 2023, whose results this paper uses.
 [[require]]
 name = "Allman2023"
 git = "https://github.com/formal-phylogenetics/lean4-allman2023"
-rev = "34caa200805cb42660d54074b653ec47b336d1f6"
+rev = "36eb19d6576ecbd5347b1fee777b819d734c4a1d"
 
 # TINNiK (Allman, Baños, Mitchell, Rhodes 2024), whose results this paper uses.
 [[require]]
 name = "Tinnik"
 git = "https://github.com/formal-phylogenetics/lean4-tinnik"
-rev = "a50dc271f9e9e9bcee550c36335b5a95a43df7f7"
+rev = "76b35823ba82cd9a48cd6b76701e706b2ddd220d"
 
 # NANUQ (Allman, Baños, Rhodes 2019), whose results this paper uses.
 [[require]]
 name = "Nanuq"
 git = "https://github.com/formal-phylogenetics/lean4-nanuq"
-rev = "3b4ff54cc93d013e9e2e1ceeb16f1c374f7a42d7"
+rev = "a29fdd1c1aec909227872af6ab791ca511c14ae0"
 
 [[require]]
 name = "mathlib"

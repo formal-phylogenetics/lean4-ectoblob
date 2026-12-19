@@ -204,7 +204,7 @@ theorem displayCF_law (q : ℝ) (s : QuartetTree (Fin 4)) : displayCF (law q) Su
 
 /-- Two quartet trees on four taxa of the same class are equal. -/
 theorem eq_of_cls_eq {r s : QuartetTree (Fin 4)} (h : cls r = cls s) : r = s := by
-  have hta : r.taxa = s.taxa := by rw [OnFour.taxa_eq_univ, OnFour.taxa_eq_univ]
+  have hta : r.taxa = s.taxa := by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]
   have hcase : ∀ t : QuartetTree (Fin 4), (cls t = 0 ∧ ({0, 1} : Finset (Fin 4)) ∈ t.val) ∨ (cls t = 1 ∧ ({0, 2} : Finset (Fin 4)) ∈ t.val) ∨
       (cls t = 2 ∧ ({0, 3} : Finset (Fin 4)) ∈ t.val) := by
     intro t
@@ -241,7 +241,7 @@ theorem law_assumption1 {q : ℝ} (h0 : 0 < q) (h1 : q < 1 / 4) :
     have hQu : Q = univ := Finset.eq_univ_of_card Q (by rw [hQ]; rfl)
     have hmem : quartetTree 0 1 2 3 hc ∈ treesOn Q := by
       rw [hQu]
-      exact mem_treesOn.2 (OnFour.taxa_eq_univ _)
+      exact mem_treesOn.2 (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _)
     have hv := hu _ hmem
     rw [displayCF_law] at hv
     have hcl : cls (quartetTree 0 1 2 3 hc) = 0 := by
@@ -288,7 +288,7 @@ theorem alternatives_s₀ : s₀.alternatives = {r₁, r₂} := by
     · exact (hne (eq_of_cls_eq (h.trans cls_s₀.symm))).elim
     · exact Or.inl (eq_of_cls_eq (h.trans cls_r₁.symm))
     · exact Or.inr (eq_of_cls_eq (h.trans cls_r₂.symm))
-  · have hta : ∀ t : QuartetTree (Fin 4), t.taxa = s₀.taxa := fun t => by rw [OnFour.taxa_eq_univ, OnFour.taxa_eq_univ]
+  · have hta : ∀ t : QuartetTree (Fin 4), t.taxa = s₀.taxa := fun t => by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]
     rintro (rfl | rfl)
     · refine ⟨hta _, fun h => ?_⟩
       have := congrArg cls h
@@ -349,7 +349,7 @@ theorem eq_s₀_of_displays {T : Finset (Finset (Fin 4))} (hT : T ⊆ OnFour.T�
     · exact (mem_val_iff hs).2 hm
     · exact absurd ((displays_iff_of_val hs ht).1 hD) h₀
     · exact absurd ((displays_iff_of_val hs ht).1 hD) h₀
-  refine QuartetTree.eq_of_taxa_eq_of_mem (by rw [OnFour.taxa_eq_univ, OnFour.taxa_eq_univ]) hmem ?_
+  refine QuartetTree.eq_of_taxa_eq_of_mem (by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]) hmem ?_
   simp [s₀, quartetTree]
 
 /-- If the T1 p-value of `01|23` reaches the level, every tree in `T₀` has an overall p-value at least the level. -/
@@ -400,7 +400,7 @@ theorem tendsto_log_alpha_of_consistent {α β : ℕ → ℝ} (hα₀ : ∀ᶠ n
     have hnu : ∀ B ∈ internalSides OnFour.T₀, ∀ s ∈ multipartitionQuartets OnFour.T₀ B,
         ¬ IsUniformOn (displayCF (law q) Subtype.val) s.taxa := by
       intro B _ s _ hu
-      have hv := hu s₀ (mem_treesOn.2 (by rw [OnFour.taxa_eq_univ, OnFour.taxa_eq_univ]))
+      have hv := hu s₀ (mem_treesOn.2 (by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]))
       rw [displayCF_law, cls_s₀] at hv
       simp only [wt] at hv
       norm_num at hv

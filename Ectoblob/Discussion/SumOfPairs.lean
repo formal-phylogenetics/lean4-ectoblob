@@ -328,7 +328,7 @@ omit [Fintype X] in
 theorem spOf_quartetTree {D : X → X → ℝ} (hs : ∀ x y, D x y = D y x) (h0 : ∀ x, D x x = 0) {a b c d : X}
     (h : ({a, b, c, d} : Finset X).card = 4) :
     spOf D (quartetTree a b c d h) = FourPoint.sumOfPairs D a b c d := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hne : ({a, b} : Finset X) ≠ {c, d} := by
     intro he
     have : a ∈ ({c, d} : Finset X) := he ▸ (by simp)
@@ -507,12 +507,12 @@ theorem treeOfBlobs_subset_of_sp {V₁ E₁ V₂ E₂ : Type*} {N₁ : RootedNet
       have hAB : ∀ {a b : X}, a ∈ A → b ∈ Aᶜ → a ≠ b := fun ha hb hab =>
         Finset.mem_compl.mp hb (hab ▸ ha)
       have h4 : ({a₁, a₂, b₁, b₂} : Finset X).card = 4 :=
-        TreeMetric.card_four_of_ne hane.symm (hAB ha₁ hb₁) (hAB ha₁ hb₂) (hAB ha₂ hb₁) (hAB ha₂ hb₂)
+        Finset.card_four_of_ne hane.symm (hAB ha₁ hb₁) (hAB ha₁ hb₂) (hAB ha₂ hb₁) (hAB ha₂ hb₂)
           hbne.symm
       have hb₁' : b₁ ∉ A := Finset.mem_compl.1 hb₁
       have hb₂' : b₂ ∉ A := Finset.mem_compl.1 hb₂
       have hin : A ∩ (quartetTree a₁ a₂ b₁ b₂ h4).taxa ∈ (quartetTree a₁ a₂ b₁ b₂ h4).val := by
-        rw [PhyloNetwork.taxa_quartetTree, PhyloNetwork.inter_four ha₁ ha₂ hb₁' hb₂']
+        rw [quartetTree_taxa, PhyloNetwork.inter_four ha₁ ha₂ hb₁' hb₂']
         simp
       have hstrict := hF₁.t1 _ (inducedCutSplit_of_mem h₁ hA hin)
       have hcut₂ : InducedCutSplit N₂ (quartetTree a₁ a₂ b₁ b₂ h4) := by
@@ -791,7 +791,7 @@ theorem displays_of_isPat [Fintype V] {c : N.ParentChoice} {u : V} {a b d e : X}
       (fun x hx hxP => ?_)
     · rw [mem_insert, mem_singleton] at hx
       rcases hx with rfl | rfl <;> assumption
-    · rw [PhyloNetwork.taxa_quartetTree] at hx
+    · rw [quartetTree_taxa] at hx
       simp only [mem_insert, mem_singleton, not_or] at hx hxP
       rcases hx with rfl | rfl | rfl | rfl
       · exact absurd rfl hxP.1
@@ -802,7 +802,7 @@ theorem displays_of_isPat [Fintype V] {c : N.ParentChoice} {u : V} {a b d e : X}
       (fun x hx hxP => ?_)
     · rw [mem_insert, mem_singleton] at hx
       rcases hx with rfl | rfl <;> assumption
-    · rw [PhyloNetwork.taxa_quartetTree] at hx
+    · rw [quartetTree_taxa] at hx
       simp only [mem_insert, mem_singleton, not_or] at hx hxP
       rcases hx with rfl | rfl | rfl | rfl
       · exact h₃
@@ -819,7 +819,7 @@ theorem patWeight_eq_zero (hN : N.IsPhylogenetic) {c : N.ParentChoice} {a b d e 
   refine Finset.sum_eq_zero fun f _ => ite_eq_right ?_
   rintro ⟨-, hp⟩
   exact absurd ((isUnrootedTree_displayedSides hN c).displays_unique (displays_of_isPat h hp) hr
-    (by rw [ht, PhyloNetwork.taxa_quartetTree])) hne
+    (by rw [ht, quartetTree_taxa])) hne
 
 omit [DecidableEq X] [Nonempty X] in
 /-- `avgWeight` is positive, from one kept arc with the pattern of positive length, at valid parameters. -/
@@ -850,7 +850,7 @@ omit [Fintype V] [Fintype E] [Nonempty X] in
 theorem alternatives_quartetTree {a b d e : X} (h : ({a, b, d, e} : Finset X).card = 4)
     (h₁ : ({a, d, b, e} : Finset X).card = 4) (h₂ : ({a, e, b, d} : Finset X).card = 4) :
     (quartetTree a b d e h).alternatives = {quartetTree a d b e h₁, quartetTree a e b d h₂} := by
-  obtain ⟨hab, had, hae, hbd, hbe, hde⟩ := ne_of_card_four h
+  obtain ⟨hab, had, hae, hbd, hbe, hde⟩ := Finset.ne_of_card_four h
   have ht₁ : ({a, d, b, e} : Finset X) = {a, b, d, e} := by
     ext x
     simp only [mem_insert, mem_singleton]
@@ -913,9 +913,9 @@ theorem alternatives_quartetTree {a b d e : X} (h : ({a, b, d, e} : Finset X).ca
     simp only [mem_insert, mem_singleton] at hr
     rcases hr with rfl | rfl
     · exact QuartetTree.mem_alternatives.2 ⟨by
-        rw [PhyloNetwork.taxa_quartetTree, PhyloNetwork.taxa_quartetTree, ht₁], hne₁⟩
+        rw [quartetTree_taxa, quartetTree_taxa, ht₁], hne₁⟩
     · exact QuartetTree.mem_alternatives.2 ⟨by
-        rw [PhyloNetwork.taxa_quartetTree, PhyloNetwork.taxa_quartetTree, ht₂], hne₂⟩
+        rw [quartetTree_taxa, quartetTree_taxa, ht₂], hne₂⟩
   · rw [(quartetTree a b d e h).card_alternatives, Finset.card_pair hne]
 
 /-- (`ext:rhodes2025_prop6_1`) **The analogue of Assumption 1 in the forward direction, for the displayed tree model, on any network.** A trivial 4-blob
@@ -949,7 +949,7 @@ theorem spForward_averageDist (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) :
   · -- a trivial 4-blob: no displayed tree resolves it
     obtain ⟨a, b, d, e, h, rfl⟩ := TreeMetric.exists_eq_quartetTree r
     have hq' : q = {a, b, d, e} := by
-      rw [← mem_treesOn.1 hr, PhyloNetwork.taxa_quartetTree]
+      rw [← mem_treesOn.1 hr, quartetTree_taxa]
     subst hq'
     have hzero : ∀ {u v w z : X} (hc : ({u, v, w, z} : Finset X).card = 4),
         ({u, v, w, z} : Finset X) = {a, b, d, e} → avgWeight N θ u v w z = 0 := by
@@ -957,11 +957,11 @@ theorem spForward_averageDist (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) :
       refine Finset.sum_eq_zero fun c _ => ?_
       have : patWeight N θ c u v w z = 0 := Finset.sum_eq_zero fun f _ => ite_eq_right fun hp =>
         absurd (displays_of_isPat hc hp.2) (not_displays_of_hasTrivialFourBlob hN c hq ht
-          (mem_treesOn.2 (by rw [PhyloNetwork.taxa_quartetTree, he])))
+          (mem_treesOn.2 (by rw [quartetTree_taxa, he])))
       rw [this, mul_zero]
-    obtain ⟨hab, had, hae, hbd, hbe, hde⟩ := ne_of_card_four h
-    have h₁ : ({a, d, b, e} : Finset X).card = 4 := TreeMetric.card_four_of_ne had hab hae hbd.symm hde hbe
-    have h₂ : ({a, e, b, d} : Finset X).card = 4 := TreeMetric.card_four_of_ne hae hab had hbe.symm hde.symm hbd
+    obtain ⟨hab, had, hae, hbd, hbe, hde⟩ := Finset.ne_of_card_four h
+    have h₁ : ({a, d, b, e} : Finset X).card = 4 := Finset.card_four_of_ne had hab hae hbd.symm hde hbe
+    have h₂ : ({a, e, b, d} : Finset X).card = 4 := Finset.card_four_of_ne hae hab had hbe.symm hde.symm hbd
     have ht₁ : ({a, d, b, e} : Finset X) = {a, b, d, e} := by
       ext x
       simp only [mem_insert, mem_singleton]
@@ -979,16 +979,16 @@ theorem spForward_averageDist (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) :
       · rw [hts]
       · have halt : t ∈ (quartetTree a b d e h).alternatives :=
           QuartetTree.mem_alternatives.2 ⟨by
-            rw [mem_treesOn.1 ht', PhyloNetwork.taxa_quartetTree], hts⟩
+            rw [mem_treesOn.1 ht', quartetTree_taxa], hts⟩
         rw [alternatives_quartetTree h h₁ h₂] at halt
         simp only [mem_insert, mem_singleton] at halt
         rcases halt with rfl | rfl <;> linarith
     rw [hval _ hr, hval _ hr']
   · -- a cut split: every displayed tree displays it
     obtain ⟨a, b, d, e, h, rfl⟩ := TreeMetric.exists_eq_quartetTree s
-    obtain ⟨hab, had, hae, hbd, hbe, hde⟩ := ne_of_card_four h
-    have h₁ : ({a, d, b, e} : Finset X).card = 4 := TreeMetric.card_four_of_ne had hab hae hbd.symm hde hbe
-    have h₂ : ({a, e, b, d} : Finset X).card = 4 := TreeMetric.card_four_of_ne hae hab had hbe.symm hde.symm hbd
+    obtain ⟨hab, had, hae, hbd, hbe, hde⟩ := Finset.ne_of_card_four h
+    have h₁ : ({a, d, b, e} : Finset X).card = 4 := Finset.card_four_of_ne had hab hae hbd.symm hde hbe
+    have h₂ : ({a, e, b, d} : Finset X).card = 4 := Finset.card_four_of_ne hae hab had hbe.symm hde.symm hbd
     have ht₁ : ({a, d, b, e} : Finset X) = {a, b, d, e} := by
       ext x
       simp only [mem_insert, mem_singleton]
@@ -1006,9 +1006,9 @@ theorem spForward_averageDist (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) :
       have hm : quartetTree a e b d h₂ ∈ (quartetTree a b d e h).alternatives := by rw [halt]; simp
       exact (QuartetTree.mem_alternatives.1 hm).2 he
     have hW₁ : avgWeight N θ a d b e = 0 := Finset.sum_eq_zero fun c _ => by
-      rw [patWeight_eq_zero hN h₁ (hdisp c) (by rw [PhyloNetwork.taxa_quartetTree, ht₁]) hne₁, mul_zero]
+      rw [patWeight_eq_zero hN h₁ (hdisp c) (by rw [quartetTree_taxa, ht₁]) hne₁, mul_zero]
     have hW₂ : avgWeight N θ a e b d = 0 := Finset.sum_eq_zero fun c _ => by
-      rw [patWeight_eq_zero hN h₂ (hdisp c) (by rw [PhyloNetwork.taxa_quartetTree, ht₂]) hne₂, mul_zero]
+      rw [patWeight_eq_zero hN h₂ (hdisp c) (by rw [quartetTree_taxa, ht₂]) hne₂, mul_zero]
     obtain ⟨hd₁, hd₂⟩ := hthree h h₁ h₂ hW₁ hW₂
     -- the separating arc, of positive length
     have hpos : 0 < avgWeight N θ a b d e := by
@@ -1016,7 +1016,7 @@ theorem spForward_averageDist (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) :
       obtain ⟨x, hx⟩ : P.Nonempty := Finset.card_pos.1 (by rw [(quartetTree a b d e h).card_of_mem hP]; omega)
       have hnh : ¬ N.IsHybridArc f := Remarks.not_isHybridArc_of_dominates hN (hdom x hx)
       have htree : N.IsTreeArc f := by
-        have h₃ := hN.nonroot_indegree _ (target_ne_root_of_isPhylogenetic hN f)
+        have h₃ := hN.nonroot_indegree _ (hN.target_ne_root f)
         unfold RootedNetwork.IsHybridArc at hnh
         unfold RootedNetwork.IsTreeArc
         omega
@@ -1035,7 +1035,7 @@ theorem spForward_averageDist (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) :
         mem_displayedCluster_of_dominates hN c hy
       have hout : ∀ y, ¬ N.IsBelow f y → y ∉ N.displayedCluster c (N.graph.target f) := fun y hy =>
         notMem_displayedCluster_of_not_isBelow hy
-      rw [PhyloNetwork.taxa_quartetTree] at hbelow
+      rw [quartetTree_taxa] at hbelow
       rcases hP with rfl | rfl
       · exact Or.inl ⟨hin _ (hdom a (by simp)), hin _ (hdom b (by simp)),
           hout _ (hbelow d (by simp) (by simp [had.symm, hbd.symm])),
@@ -1125,7 +1125,7 @@ theorem length_pos_of_dominates {θ : MetricData (Fin 11)} (hθ : net.IsMetric �
     (h : net.Dominates f y) : 0 < θ.length f := by
   have hN := TreeOfBlobs.FinNetwork.Binary.net_isPhylogenetic
   have hnh : ¬ net.IsHybridArc f := Remarks.not_isHybridArc_of_dominates hN h
-  have h₃ := hN.nonroot_indegree _ (target_ne_root_of_isPhylogenetic hN f)
+  have h₃ := hN.nonroot_indegree _ (hN.target_ne_root f)
   refine hθ.1 f ?_
   unfold RootedNetwork.IsHybridArc at hnh
   unfold RootedNetwork.IsTreeArc
@@ -1158,13 +1158,13 @@ theorem spConverse_averageDist {θ : MetricData (Fin 11)} (hθ : net.IsMetric θ
       rcases hx with rfl | rfl <;> decide
     have hm₁ : quartetTree 0 2 1 x h₁' ∈ treesOn ({0, 1, 2, x} : Finset (Fin 5)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [PhyloNetwork.taxa_quartetTree, ht₁]
+      rw [quartetTree_taxa, ht₁]
     have hm₂ : quartetTree 1 2 0 x h₂' ∈ treesOn ({0, 1, 2, x} : Finset (Fin 5)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [PhyloNetwork.taxa_quartetTree, ht₂]
+      rw [quartetTree_taxa, ht₂]
     have hm₃ : quartetTree 0 1 2 x hq ∈ treesOn ({0, 1, 2, x} : Finset (Fin 5)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [PhyloNetwork.taxa_quartetTree]
+      rw [quartetTree_taxa]
     have h12 : quartetTree 0 2 1 x h₁' ≠ quartetTree 1 2 0 x h₂' := by
       intro h
       have := congrArg Subtype.val h
@@ -1184,9 +1184,9 @@ theorem spConverse_averageDist {θ : MetricData (Fin 11)} (hθ : net.IsMetric θ
     have hW₃ : avgWeight net θ 0 1 2 x = 0 := Finset.sum_eq_zero fun c _ => by
       rcases TreeOfBlobs.FinNetwork.Binary.uh_or_vh c with h | h
       · rw [patWeight_eq_zero hN hq (TreeOfBlobs.FinNetwork.Binary.displays_of_uh h hx h₁')
-          (by rw [PhyloNetwork.taxa_quartetTree, ht₁]) h13.symm, mul_zero]
+          (by rw [quartetTree_taxa, ht₁]) h13.symm, mul_zero]
       · rw [patWeight_eq_zero hN hq (TreeOfBlobs.FinNetwork.Binary.displays_of_vh h hx h₂')
-          (by rw [PhyloNetwork.taxa_quartetTree, ht₂]) h23.symm, mul_zero]
+          (by rw [quartetTree_taxa, ht₂]) h23.symm, mul_zero]
     have hW₁ : 0 < avgWeight net θ 0 2 1 x :=
       avgWeight_pos hθ choiceU (f := 4)
         (TreeOfBlobs.FinNetwork.notMem_deletedArcs_of_unique choiceU (by decide) (by decide))

@@ -5,6 +5,7 @@ public import PhyloNetwork.InducedSplits
 public import Phylogenetics.Network.Cuts
 public import PhyloNetwork.Testing.Combining
 public import PhyloNetwork.Testing.Defs
+public import PhyloNetwork.External.MitchellAllmanRhodes2019.T3Test
 public import Phylogenetics.Tree.Splits
 public import Phylogenetics.Network.CutHierarchy
 public import Ectoblob.Consistency.FalseEdge
@@ -120,17 +121,8 @@ structure Run (N : RootedNetwork V E X) (p : QuartetTree X → ℝ) (T₀ : Fins
 
 omit [DecidableEq X] in
 theorem nonempty_of_mem_tree [DecidableEq X] {T : Finset (Finset X)} (hT : IsUnrootedTree T)
-    {A : Finset X} (hA : A ∈ T) : A.Nonempty ∧ Aᶜ.Nonempty := by
-  obtain ⟨H, hH, rfl⟩ := hT
-  have hne : ∀ B ∈ H, B ≠ univ → B.Nonempty ∧ Bᶜ.Nonempty := by
-    intro B hB hBu
-    refine ⟨hH.2.2.1 B hB, ?_⟩
-    rwa [Finset.ne_empty_iff_nonempty.symm, Ne, Finset.compl_eq_empty_iff]
-  simp only [unroot, mem_union, mem_erase, mem_image] at hA
-  rcases hA with ⟨hAu, hAH⟩ | ⟨B, ⟨hBu, hBH⟩, rfl⟩
-  · exact hne A hAH hAu
-  · obtain ⟨h₁, h₂⟩ := hne B hBH hBu
-    exact ⟨h₂, by simpa using h₁⟩
+    {A : Finset X} (hA : A ∈ T) : A.Nonempty ∧ Aᶜ.Nonempty :=
+  ⟨hT.nonempty_of_mem hA, hT.nonempty_of_mem (hT.compl_mem hA)⟩
 
 /-- The tree of blobs is closed under complements. -/
 theorem compl_mem_treeOfBlobs {N : RootedNetwork V E X} {A : Finset X} (hA : A ∈ treeOfBlobs N) :
@@ -161,15 +153,6 @@ theorem mem_treeOfBlobs_of_not_internal {N : RootedNetwork V E X} (hN : N.IsPhyl
 
 /-! ### Facts about concordance factors -/
 
-/-- A quartet tree is one of the trees on its taxa. -/
-theorem mem_treesOn_taxa (s : QuartetTree X) : s ∈ treesOn s.taxa := by
-  simp [treesOn]
-
-omit [DecidableEq X] in
-theorem isT1Null_of_strict [DecidableEq X] {p : QuartetTree X → ℝ} {s : QuartetTree X}
-    (h : IsT1Strict p s) : IsT1Null p s :=
-  ⟨fun r hr => (h.1 r hr).le, h.2⟩
-
 theorem not_uniform_of_strict {p : QuartetTree X → ℝ} {s : QuartetTree X} (h : IsT1Strict p s) :
     ¬ IsUniformOn p s.taxa := by
   intro hu
@@ -178,7 +161,7 @@ theorem not_uniform_of_strict {p : QuartetTree X → ℝ} {s : QuartetTree X} (h
     omega
   have hr' := (mem_filter.1 hr).2
   have h₁ := hu r (by simp [treesOn, hr'.1])
-  have h₂ := hu s (mem_treesOn_taxa s)
+  have h₂ := hu s (QuartetTests.mem_treesOn_taxa s)
   have := h.1 r hr
   linarith
 
@@ -235,7 +218,7 @@ theorem Run.nonempty_of_mem (R : Run N p T₀ o α β c) {T : Finset (Finset X)}
 /-- A quartet of a cut side is under the T1 null. -/
 theorem Run.t1Null_of_mem (R : Run N p T₀ o α β c) {A : Finset X}
     (hA : A ∈ treeOfBlobs N) {s : QuartetTree X} (hs : A ∩ s.taxa ∈ s.val) : IsT1Null p s :=
-  isT1Null_of_strict (R.forward.t1 s (inducedCutSplit_of_mem R.phylo hA hs))
+  QuartetTests.IsT1Null.of_isT1Strict (R.forward.t1 s (inducedCutSplit_of_mem R.phylo hA hs))
 
 /-- Combined star p-value: all quartets uniform (lines 1064-1082). -/
 theorem Run.edgeStarP_gt (R : Run N p T₀ o α β c) {A : Finset X} (hA : A ∈ internalSides T₀)
@@ -325,11 +308,11 @@ theorem exists_not_inducedCutSplit_bipartition (hN : N.IsPhylogenetic) {A : Fins
   have hb₁' := mem_compl.1 hb₁
   have hb₂' := mem_compl.1 hb₂
   have hc : ({a₁, a₂, b₁, b₂} : Finset X).card = 4 :=
-    TreeMetric.card_four_of_ne hane.symm (fun h => hb₁' (h ▸ ha₁)) (fun h => hb₂' (h ▸ ha₁))
+    Finset.card_four_of_ne hane.symm (fun h => hb₁' (h ▸ ha₁)) (fun h => hb₂' (h ▸ ha₁))
       (fun h => hb₁' (h ▸ ha₂)) (fun h => hb₂' (h ▸ ha₂)) hbne.symm
   refine ⟨quartetTree a₁ a₂ b₁ b₂ hc, mem_filter.2 ⟨mem_univ _, ?_⟩,
     fun hr => hbad (hasCutSplitOn_of_inducedCutSplit hc hr)⟩
-  rw [taxa_quartetTree, inter_four ha₁ ha₂ hb₁' hb₂']
+  rw [quartetTree_taxa _ _ _ _, inter_four ha₁ ha₂ hb₁' hb₂']
   simp [quartetTree]
 
 /-- Corollary 4.3 for the quartets `S_mul(e)` of a false edge of a tree: one of them is not a cut
@@ -342,7 +325,7 @@ theorem exists_not_inducedCutSplit_multipartition (hN : N.IsPhylogenetic) {T : F
   have hc' := mem_compl.1 hc
   have hd' := mem_compl.1 hd
   have hcard : ({a, b, c, d} : Finset X).card = 4 :=
-    TreeMetric.card_four_of_ne hab.1 (fun h => hc' (h ▸ ha)) (fun h => hd' (h ▸ ha))
+    Finset.card_four_of_ne hab.1 (fun h => hc' (h ▸ ha)) (fun h => hd' (h ▸ ha))
       (fun h => hc' (h ▸ hb)) (fun h => hd' (h ▸ hb)) hcd.1
   exact ⟨_, quartetTree_mem hcard ha hb hc' hd' hab hcd,
     fun hr => hbad (hasCutSplitOn_of_inducedCutSplit hcard hr)⟩

@@ -278,7 +278,7 @@ theorem exists_isNonCut_of_reduction (hN : N.IsPhylogenetic) (hD : N.IsDeletion 
     {s₁ s₂ : QuartetTree X} (hs₁ : s₁ ∈ treesOn q) (hs₂ : s₂ ∈ treesOn q) (hss : s₁ ≠ s₂) {e₁ e₂ : E}
     (hsp₁ : N.SplitOffAt (insert k₂ D) e₁ s₁) (hsp₂ : N.SplitOffAt (insert k₁ D) e₂ s₂)
     (he₁ : e₁ ∉ Z) (he₂ : e₂ ∉ Z) :
-    ∃ θ, N.IsWeakMetric θ ∧ (∀ e ∈ Z, θ.length e = 0) ∧ IsNonCut (nmscCF N θ 0) q := by
+    ∃ θ, N.IsWeakMetric θ ∧ (∀ e ∈ Z, θ.length e = 0) ∧ Allman2023.IsNonCut (nmscCF N θ 0) q := by
   obtain ⟨d, hd⟩ := exists_isParentChoiceOff hN hD k₁
   have ht' : N.graph.target k₂ = N.graph.target k₁ := ht.symm
   have hpar' : ∀ f, N.graph.target f = N.graph.target k₂ → f ∉ D → f = k₂ ∨ f = k₁ := fun f hf hfD =>

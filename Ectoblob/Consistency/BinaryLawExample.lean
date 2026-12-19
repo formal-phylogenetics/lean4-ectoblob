@@ -212,13 +212,13 @@ theorem assumption1_of_shape {p : QuartetTree (Fin 5) → ℝ} {A B C D : ℝ} (
       rcases hx with rfl | rfl <;> decide
     have hm₁ : quartetTree 0 2 1 x h₁' ∈ treesOn ({0, 1, 2, x} : Finset (Fin 5)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [taxa_quartetTree, ht₁]
+      rw [quartetTree_taxa, ht₁]
     have hm₂ : quartetTree 1 2 0 x h₂' ∈ treesOn ({0, 1, 2, x} : Finset (Fin 5)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [taxa_quartetTree, ht₂]
+      rw [quartetTree_taxa, ht₂]
     have hm₃ : quartetTree 0 1 2 x hq ∈ treesOn ({0, 1, 2, x} : Finset (Fin 5)) := by
       simp only [treesOn, mem_filter, mem_univ, true_and]
-      rw [taxa_quartetTree]
+      rw [quartetTree_taxa]
     have h12 : quartetTree 0 2 1 x h₁' ≠ quartetTree 1 2 0 x h₂' := by
       intro h
       have := congrArg Subtype.val h
@@ -235,10 +235,10 @@ theorem assumption1_of_shape {p : QuartetTree (Fin 5) → ℝ} {A B C D : ℝ} (
       simp only [quartetTree_val] at this
       rcases hx with rfl | rfl <;> exact absurd this (by decide)
     refine ⟨_, hm₁, _, hm₂, _, hm₃, h12, h13, h23, ?_, ?_, ?_⟩
-    · exact hab _ (by simp) (by rwa [taxa_quartetTree])
-    · rw [hac _ (by simp) (by rwa [taxa_quartetTree, ht₁])]
+    · exact hab _ (by simp) (by rwa [quartetTree_taxa])
+    · rw [hac _ (by simp) (by rwa [quartetTree_taxa, ht₁])]
       exact hD
-    · rw [hbc _ (by simp) (by rwa [taxa_quartetTree, ht₂])]
+    · rw [hbc _ (by simp) (by rwa [quartetTree_taxa, ht₂])]
       exact hC
 
 /-! ### The gene trees of the two laws -/
@@ -551,10 +551,6 @@ theorem displayCF_law (q : ℝ) (s : QuartetTree (Fin 4)) : displayCF (law q) Su
   · rw [ite_eq_right h₀] at *
     rcases h with ⟨h₁, h₂, h₃⟩ | ⟨h₁, h₂, h₃⟩ <;> simp [h₁, h₂, h₃]
 
-/-- The taxa of a quartet tree on four taxa are all of them. -/
-theorem taxa_eq_univ (s : QuartetTree (Fin 4)) : s.taxa = univ :=
-  Finset.eq_univ_of_card _ (by rw [s.card_taxa]; rfl)
-
 /-- A cut split of the tree is `01|23`. -/
 theorem mem_val_of_inducedCutSplit {s : QuartetTree (Fin 4)} (h : InducedCutSplit net s) :
     ({0, 1} : Finset (Fin 4)) ∈ s.val := by
@@ -589,7 +585,7 @@ theorem law_assumption1 {q : ℝ} (h1 : q < 1 / 3) :
   have hc : ({0, 1, 2, 3} : Finset (Fin 4)).card = 4 := by decide
   refine ⟨quartetTree 0 1 2 3 hc, ?_, ?_⟩
   · simp only [treesOn, mem_filter, mem_univ, true_and]
-    rw [taxa_eq_univ, Finset.eq_univ_of_card Q (by rw [hQ]; rfl)]
+    rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), Finset.eq_univ_of_card Q (by rw [hQ]; rfl)]
   · exact inducedCutSplit_of_rdom hN hc (tables.rdom_iff.2 (by decide))
 
 /-- The star statistic of the law tends to zero as `q → 1/3`. -/
@@ -671,7 +667,7 @@ theorem tendsto_log_beta_of_consistent {α β : ℕ → ℝ} (hβ₀ : ∀ᶠ n 
         (fun s => starPValue o.starTest c s.taxa), x = starPValue .lrt c univ := by
       intro x hx
       obtain ⟨s, _, rfl⟩ := Multiset.mem_map.1 hx
-      rw [ho, taxa_eq_univ]
+      rw [ho, QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]
     have hP : (multipartitionQuartets T₀ {0, 1}).val.map (fun s => starPValue o.starTest c s.taxa) ≠ 0 := by
       intro h'
       have : starPValue o.starTest c s₀.taxa ∈ (multipartitionQuartets T₀ {0, 1}).val.map
@@ -856,7 +852,7 @@ theorem quartetCount_eq_numC (hω : ∀ i, lawC (ω i) ≠ 0) {a b c d : Fin 5}
     (hj : ∀ j, dspC j {a, b} {c, d} ↔ j = j₀) :
     quartetCount Subtype.val ω (quartetTree a b c d hc) = numC ω j₀ := by
   have ht : (quartetTree a b c d hc).taxa = {a, b} ∪ {c, d} := by
-    rw [taxa_quartetTree]
+    rw [quartetTree_taxa]
     ext x
     simp only [mem_insert, mem_singleton, mem_union]
     tauto
@@ -897,18 +893,18 @@ theorem t1PValue_de (hω : ∀ i, lawC (ω i) ≠ 0) {y z : Fin 5}
     (h₂ : ∀ j, dspC j {3, z} {4, y} ↔ j = j₂) :
     t1PValue (quartetCount Subtype.val ω) (quartetTree 3 4 y z hc) =
       Trinomial.t1PValueR (numC ω 0) (numC ω 1) (numC ω 2) := by
-  have hyz : y ≠ z := (ne_of_card_four hc).2.2.2.2.2
+  have hyz : y ≠ z := (Finset.ne_of_card_four hc).2.2.2.2.2
   have ht₁ : (quartetTree 3 y 4 z hc₁).taxa = (quartetTree 3 4 y z hc).taxa := by
-    rw [taxa_quartetTree, taxa_quartetTree]
+    rw [quartetTree_taxa, quartetTree_taxa]
     ext x
     simp only [mem_insert, mem_singleton]
     tauto
   have ht₂ : (quartetTree 3 z 4 y hc₂).taxa = (quartetTree 3 4 y z hc).taxa := by
-    rw [taxa_quartetTree, taxa_quartetTree]
+    rw [quartetTree_taxa, quartetTree_taxa]
     ext x
     simp only [mem_insert, mem_singleton]
     tauto
-  obtain ⟨_, h3y, h3z, h4y, h4z, _⟩ := ne_of_card_four hc
+  obtain ⟨_, h3y, h3z, h4y, h4z, _⟩ := Finset.ne_of_card_four hc
   have hfact₁ : ∀ y z : Fin 5, y ≠ 3 → y ≠ 4 → z ≠ 3 → z ≠ 4 →
       ¬ (({3, 4} : Finset (Fin 5)) = {3, y} ∨ ({3, 4} : Finset (Fin 5)) = {4, z}) := by decide
   have hfact₂ : ∀ y z : Fin 5, y ≠ z → y ≠ 3 → y ≠ 4 → z ≠ 3 → z ≠ 4 →
@@ -1146,7 +1142,7 @@ theorem not_consistency_edge_combination_cbc :
     obtain ⟨⟨hafter, hgt'⟩, hpos⟩ := hω
     refine ectoblobEdge_eq_self hm hαn hpos ?_ hafter
     rwa [t1PValue_of_mem_bipartition hpos (mem_filter.2 ⟨mem_univ _, by
-      rw [taxa_quartetTree]
+      rw [quartetTree_taxa]
       decide⟩)] at hgt'
   refine ⟨key, fun hcon => ?_⟩
   have hne : T₀ ≠ treeOfBlobs net := fun he => T₀_ne_treeOfBlobs.2 (he ▸ T₀_ne_treeOfBlobs.1)

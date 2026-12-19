@@ -117,7 +117,7 @@ theorem not_isBelow_of_leaving (hN : N.IsPhylogenetic) {v : V} {e f : E} {y : X}
     exact avoidingReach_of_reaches_source hN.acyclic (hN.root_reaches _) .refl
   rcases reaches_split f hb with h | ⟨h, _⟩
   · exact hd ((hroot.tail ⟨e, hef, he, rfl⟩).trans h)
-  · refine not_reaches_target_source hN e ?_
+  · refine hN.not_reaches_target_source e ?_
     rw [he, ← hf]
     exact h
 
@@ -135,7 +135,7 @@ theorem not_isBelow_of_entering {v : V} {g f : E} {y : X} (hg : N.graph.target g
   refine hy ?_
   show N.graph.Reaches _ _
   rw [hg, ← hf]
-  exact (reaches_arc f).trans h
+  exact (Level1.reaches_of_arc _ f).trans h
 
 /-- **Replacing a taxon of a hub.** Let `v` be the hub of `{p, r, a, b}`, and suppose that a taxon
 `x` attaches to `v` by a bridge relative to `p, a, b`. Then `v` is the hub of `{p, x, a, b}`. -/
@@ -201,8 +201,8 @@ theorem isHub_replace [DecidableEq X] (hN : N.IsPhylogenetic) {p r a b x : X} {v
             obtain ⟨w, h₁, h₂⟩ := hdz
             rcases dominates_comparable hN h₁ h₂ with h | h | h
             · exact h
-            · exact absurd (by rw [hft, ← he.1]; exact h) (not_reaches_target_source hN f)
-            · exact absurd (by rw [he.1, ← hft]; exact h) (not_reaches_target_source hN e)
+            · exact absurd (by rw [hft, ← he.1]; exact h) (hN.not_reaches_target_source f)
+            · exact absurd (by rw [he.1, ← hft]; exact h) (hN.not_reaches_target_source e)
           subst hef
           rcases hy with rfl | rfl | rfl
           · exact he.2.2 (Dominates.isBelow hN hfp)
@@ -284,11 +284,11 @@ theorem nullOn_of_two_hubs (hN : N.IsPhylogenetic) {p q r a b : X} (hpq : p ≠ 
     (h₂ : HasTrivialFourBlob N {q, r, a, b}) :
     HasTrivialFourBlob N {p, q, a, b} ∨ RDom N p q a b := by
   have hc₁ : 1 < ({p, r, a, b} : Finset X).card := by
-    rw [TreeMetric.card_four_of_ne hpr hpa hpb hra hrb hab]; omega
+    rw [Finset.card_four_of_ne hpr hpa hpb hra hrb hab]; omega
   have hc₂ : 1 < ({q, r, a, b} : Finset X).card := by
-    rw [TreeMetric.card_four_of_ne hqr hqa hqb hra hrb hab]; omega
+    rw [Finset.card_four_of_ne hqr hqa hqb hra hrb hab]; omega
   have hc : 1 < ({p, q, a, b} : Finset X).card := by
-    rw [TreeMetric.card_four_of_ne hpq hpa hpb hqa hqb hab]; omega
+    rw [Finset.card_four_of_ne hpq hpa hpb hqa hqb hab]; omega
   obtain ⟨v, hv⟩ := exists_isHub hN hc₁ h₁
   obtain ⟨u, hu⟩ := exists_isHub hN hc₂ h₂
   have huv : u = v := isHub_unique hN hv hu (t₁ := r) (t₂ := a) (t₃ := b) (by simp) (by simp)
@@ -319,8 +319,8 @@ theorem nullOn_of_two_hubs (hN : N.IsPhylogenetic) {p q r a b : X} (hpq : p ≠ 
       rcases dominates_comparable hN (he.2.1 r (by simp) hpr.symm) (hf.2.1 r (by simp) hqr.symm) with
         h | h | h
       · exact h
-      · exact absurd (by rw [hf.1, ← he.1]; exact h) (not_reaches_target_source hN f)
-      · exact absurd (by rw [he.1, ← hf.1]; exact h) (not_reaches_target_source hN e)
+      · exact absurd (by rw [hf.1, ← he.1]; exact h) (hN.not_reaches_target_source f)
+      · exact absurd (by rw [he.1, ← hf.1]; exact h) (hN.not_reaches_target_source e)
     subst hef
     exact Or.inr ⟨e, Or.inr ⟨he.2.1 a (by simp) hpa.symm, he.2.1 b (by simp) hpb.symm, he.2.2,
       hf.2.2⟩⟩
@@ -332,9 +332,9 @@ theorem hasTrivialFourBlob_of_hub_rdom (hN : N.IsPhylogenetic) {p q r a b : X} (
     (hrb : r ≠ b) (hab : a ≠ b) (h₁ : HasTrivialFourBlob N {q, r, a, b}) (h₂ : RDom N p r a b) :
     HasTrivialFourBlob N {p, q, a, b} := by
   have hc₁ : 1 < ({q, r, a, b} : Finset X).card := by
-    rw [TreeMetric.card_four_of_ne hqr hqa hqb hra hrb hab]; omega
+    rw [Finset.card_four_of_ne hqr hqa hqb hra hrb hab]; omega
   have hc : 1 < ({p, q, a, b} : Finset X).card := by
-    rw [TreeMetric.card_four_of_ne hpq hpa hpb hqa hqb hab]; omega
+    rw [Finset.card_four_of_ne hpq hpa hpb hqa hqb hab]; omega
   obtain ⟨v, hv⟩ := exists_isHub hN hc₁ h₁
   have ma : a ∈ ({q, r, a, b} : Finset X) := by simp
   have mb : b ∈ ({q, r, a, b} : Finset X) := by simp
@@ -365,7 +365,7 @@ theorem hasTrivialFourBlob_of_hub_rdom (hN : N.IsPhylogenetic) {p q r a b : X} (
         refine he.2.2 ?_
         show N.graph.Reaches _ _
         rw [he.1]
-        exact hvg.trans ((reaches_arc g).trans (Dominates.isBelow hN g₂))
+        exact hvg.trans ((Level1.reaches_of_arc _ g).trans (Dominates.isBelow hN g₂))
       · exact g₃ ((reaches_hub_of_dominates hN hv ma mb mr hab hra.symm hrb.symm g₁ g₂).trans hvb)
     have := isHub_replace hN hqr hqa hqb hra hrb hab hpq hpa hpb hv ⟨e, Or.inr
       ⟨he.1, hep, he.2.1 q (by simp) hqr, he.2.1 a ma hra.symm, he.2.1 b mb hrb.symm⟩⟩
@@ -385,8 +385,8 @@ theorem not_isBelow_of_cross (hN : N.IsPhylogenetic) {g₁ g₂ : E} {x r a : X}
   rcases reaches_split g₁ (hN.root_reaches (N.graph.source g₂)) with h₁ | ⟨_, h₁⟩
   · rcases reaches_split g₁ hb with h₂ | ⟨h₂, _⟩
     · exact hx ((h₁.tail ⟨g₂, hne, rfl, rfl⟩).trans h₂)
-    · exact hr₂ (h₂.trans ((reaches_arc g₁).trans (Dominates.isBelow hN hr)))
-  · exact ha₁ (h₁.trans ((reaches_arc g₂).trans ha))
+    · exact hr₂ (h₂.trans ((Level1.reaches_of_arc _ g₁).trans (Dominates.isBelow hN hr)))
+  · exact ha₁ (h₁.trans ((Level1.reaches_of_arc _ g₂).trans ha))
 
 omit [DecidableEq X] in
 /-- The quartet rule for cut splits: `pr|ab` and `qr|ab` give `pq|ab`. -/
@@ -406,8 +406,8 @@ theorem rdom_rule (hN : N.IsPhylogenetic) {p q r a b : X} (h₁ : RDom N p r a b
   · rcases dominates_comparable hN ga ga' with h | h | h
     · subst h
       exact ⟨g, Or.inr ⟨ga, gb, gp, gq⟩⟩
-    · exact ⟨g', Or.inr ⟨ga', gb', fun hb => gp (h.trans ((reaches_arc g').trans hb)), gq⟩⟩
-    · exact ⟨g, Or.inr ⟨ga, gb, gp, fun hb => gq (h.trans ((reaches_arc g).trans hb))⟩⟩
+    · exact ⟨g', Or.inr ⟨ga', gb', fun hb => gp (h.trans ((Level1.reaches_of_arc _ g').trans hb)), gq⟩⟩
+    · exact ⟨g, Or.inr ⟨ga, gb, gp, fun hb => gq (h.trans ((Level1.reaches_of_arc _ g).trans hb))⟩⟩
 
 /-- The T1 null on `x₁x₂|x₃x₄`, in the language of domination: a trivial 4-blob, or the cut split. -/
 def NullOn (N : RootedNetwork V E X) (x₁ x₂ x₃ x₄ : X) : Prop :=
@@ -452,9 +452,9 @@ omit [Fintype X] in
 theorem isNullQuartet_quartetTree_iff (hN : N.IsPhylogenetic) {a b c d : X}
     (h : ({a, b, c, d} : Finset X).card = 4) :
     IsNullQuartet N (quartetTree a b c d h) ↔ NullOn N a b c d := by
-  obtain ⟨_, hac, had, hbc, hbd, _⟩ := ne_of_card_four h
+  obtain ⟨_, hac, had, hbc, hbd, _⟩ := Finset.ne_of_card_four h
   unfold IsNullQuartet NullOn
-  rw [taxa_quartetTree, or_comm]
+  rw [quartetTree_taxa, or_comm]
   refine or_congr Iff.rfl ⟨fun hr => ?_, inducedCutSplit_of_rdom hN h⟩
   exact rdom_of_hasCutSplitOn hN hac had hbc hbd (hasCutSplitOn_of_inducedCutSplit h hr)
 
@@ -526,7 +526,7 @@ theorem forall_bipartition_of_forall_multipartition (hN : N.IsPhylogenetic)
   have h₁₄ : x₁ ≠ x₄ := fun h => h₄ (h ▸ h₁)
   have h₂₃ : x₂ ≠ x₃ := fun h => h₃ (h ▸ h₂)
   have h₂₄ : x₂ ≠ x₄ := fun h => h₄ (h ▸ h₂)
-  have hc := TreeMetric.card_four_of_ne h₁₂.1 h₁₃ h₁₄ h₂₃ h₂₄ h₃₄.1
+  have hc := Finset.card_four_of_ne h₁₂.1 h₁₃ h₁₄ h₂₃ h₂₄ h₃₄.1
   exact (isNullQuartet_quartetTree_iff hN hc).1 (h _ (quartetTree_mem hc h₁ h₂ h₃ h₄ h₁₂ h₃₄))
 
 /-! #### Complements of sides -/
@@ -920,12 +920,12 @@ theorem t1Null_iff {p : QuartetTree X → ℝ} (h₁ : Assumption1Forward N p)
     push Not at hcon
     exact not_t1Null (hsum s) (h₂.t1 s hcon.1) (h₂.star _ s.card_taxa hcon.2) hn
   · rintro (h | h)
-    · exact isT1Null_of_strict (h₁.t1 s h)
+    · exact QuartetTests.IsT1Null.of_isT1Strict (h₁.t1 s h)
     · have hu := h₁.star _ s.card_taxa h
       have hmem : ∀ r ∈ s.alternatives, r ∈ treesOn s.taxa := fun r hr => by
         simpa [treesOn] using (mem_filter.1 hr).2.1
       refine ⟨fun r hr => ?_, fun r hr r' hr' => ?_⟩
-      · rw [hu r (hmem r hr), hu s (mem_treesOn_taxa s)]
+      · rw [hu r (hmem r hr), hu s (QuartetTests.mem_treesOn_taxa s)]
       · rw [hu r (hmem r hr), hu r' (hmem r' hr')]
 
 /-- By both directions of Assumption 1, a set of four taxa has uniform concordance factors exactly
@@ -1043,8 +1043,8 @@ variable {T₀ : Finset (Finset X)}
 theorem not_hasTrivialFourBlob_of_inducedCutSplit (hN : N.IsPhylogenetic) {s : QuartetTree X}
     (h : InducedCutSplit N s) : ¬ HasTrivialFourBlob N s.taxa := by
   obtain ⟨a, b, c, d, hc, rfl, hr⟩ := exists_rdom_of_inducedCutSplit hN h
-  obtain ⟨hab, hac, had, hbc, _, hcd⟩ := ne_of_card_four hc
-  rw [taxa_quartetTree]
+  obtain ⟨hab, hac, had, hbc, _, hcd⟩ := Finset.ne_of_card_four hc
+  rw [quartetTree_taxa]
   intro htr
   obtain ⟨v, hv⟩ := exists_isHub hN (by omega) htr
   exact not_isHub_of_rdom hN hab hac had hbc hcd hv hr
@@ -1084,18 +1084,18 @@ theorem compatible_of_forall_null (hN : N.IsPhylogenetic) {A D : Finset X}
   have hqr : q ≠ r := fun h => hrA (h ▸ hqA)
   have hqt : q ≠ t := fun h => htA (h ▸ hqA)
   have hrt : r ≠ t := fun h => htD (h ▸ hrD)
-  have hc := TreeMetric.card_four_of_ne hpq hpr hpt hqr hqt hrt
-  have hc' := TreeMetric.card_four_of_ne hpr hpq hpt hqr.symm hrt hqt
+  have hc := Finset.card_four_of_ne hpq hpr hpt hqr hqt hrt
+  have hc' := Finset.card_four_of_ne hpr hpq hpt hqr.symm hrt hqt
   -- the quartet of `A` is under the T1 null
   have hmem : quartetTree p q r t hc ∈ bipartitionQuartets A := by
     refine mem_filter.2 ⟨mem_univ _, ?_⟩
-    rw [taxa_quartetTree, inter_four hpA hqA hrA htA]
+    rw [quartetTree_taxa _ _ _ _, inter_four hpA hqA hrA htA]
     simp [quartetTree]
   have hnull := (isNullQuartet_quartetTree_iff hN hc).1 (hall _ hmem)
   -- the cut side `D` gives another split on it
   have hrd : RDom N p r q t := by
     have : InducedCutSplit N (quartetTree p r q t hc') := inducedCutSplit_of_mem hN hD (by
-      rw [taxa_quartetTree, inter_four hpD hrD hqD htD]
+      rw [quartetTree_taxa _ _ _ _, inter_four hpD hrD hqD htD]
       simp [quartetTree])
     exact rdom_of_hasCutSplitOn hN hpq hpt hqr.symm hrt (hasCutSplitOn_of_inducedCutSplit hc' this)
   rcases hnull with htr | hrd'
@@ -1214,7 +1214,7 @@ theorem exists_cut_side_of_adjacent (hN : N.IsPhylogenetic) {T : Finset (Finset 
   have had : a ≠ d := fun h => ha (h ▸ hd)
   have hbc : b ≠ c := fun h => hb (h ▸ hc)
   have hbd : b ≠ d := fun h => hb (h ▸ hd)
-  have hcard := TreeMetric.card_four_of_ne hab.1 hac had hbc hbd hcd.1
+  have hcard := Finset.card_four_of_ne hab.1 hac had hbc hbd hcd.1
   have ma : a ∈ ({a, b, c, d} : Finset X) := by simp
   have mb : b ∈ ({a, b, c, d} : Finset X) := by simp
   have mc : c ∈ ({a, b, c, d} : Finset X) := by simp
@@ -1260,7 +1260,7 @@ theorem exists_cut_side_of_adjacent (hN : N.IsPhylogenetic) {T : Finset (Finset 
         refine he.2.2 ?_
         show N.graph.Reaches _ _
         rw [hvd']
-        exact hvg.trans ((reaches_arc g).trans (Dominates.isBelow hN g₁))
+        exact hvg.trans ((Level1.reaches_of_arc _ g).trans (Dominates.isBelow hN g₁))
     by_cases hall' : ∀ x, N.IsBelow e x → N.Dominates e x
     · have hab' := Dominates.isBelow hN (he.2.1 a ma hac)
       have hdb' := Dominates.isBelow hN (he.2.1 d md hcd.1.symm)
@@ -1311,7 +1311,7 @@ theorem exists_missed_cut_of_mem_limitTree (hN : N.IsPhylogenetic) (hT₀ : IsUn
     have h₁₄ : x₁ ≠ x₄ := fun h => h₄ (h ▸ h₁)
     have h₂₃ : x₂ ≠ x₃ := fun h => h₃ (h ▸ h₂')
     have h₂₄ : x₂ ≠ x₄ := fun h => h₄ (h ▸ h₂')
-    have hc := TreeMetric.card_four_of_ne h₁₂.1 h₁₃ h₁₄ h₂₃ h₂₄ h₃₄.1
+    have hc := Finset.card_four_of_ne h₁₂.1 h₁₃ h₁₄ h₂₃ h₂₄ h₃₄.1
     exact (isNullQuartet_quartetTree_iff hN hc).1
       (hnull _ (mem_filter.1 (quartetTree_mem hc h₁ h₂' h₃ h₄ h₁₂ h₃₄)).1)
   have hallA : ∀ x₁ x₂ x₃ x₄, x₁ ∉ A → x₂ ∉ A → x₃ ∈ A → x₄ ∈ A → Sep T₀ Aᶜ x₁ x₂ → Sep T₀ A x₃ x₄ →
@@ -1354,11 +1354,11 @@ theorem exists_missed_cut_of_mem_limitTree (hN : N.IsPhylogenetic) (hT₀ : IsUn
       have h₁₄ : a₀ ≠ d₀ := fun h => hd₀' (h ▸ ha₀)
       have h₂₃ : b₀ ≠ c₀ := fun h => hc₀' (h ▸ hb₀)
       have h₂₄ : b₀ ≠ d₀ := fun h => hd₀' (h ▸ hb₀)
-      have hc := TreeMetric.card_four_of_ne hab₀.1 h₁₃ h₁₄ h₂₃ h₂₄ hcd₀.1
+      have hc := Finset.card_four_of_ne hab₀.1 h₁₃ h₁₄ h₂₃ h₂₄ hcd₀.1
       exact absurd (hasCutSplitOn_of_inducedCutSplit hc (inducedCutSplit_of_rdom hN hc h)) hbad
   -- a quartet that is not, by hypothesis
   obtain ⟨a₁, b₁, c₁, d₁, hc₁, rfl, ha₁, hb₁, hc₁', hd₁', hab₁, hcd₁⟩ := exists_tuple hs
-  rw [taxa_quartetTree] at hns
+  rw [quartetTree_taxa _ _ _ _] at hns
   by_cases hmid : HasTrivialFourBlob N {a₁, b₁, c₀, d₀}
   · -- replacing taxa on the side `Aᶜ`
     obtain ⟨x, hx, y, hy, y', hy', hxy, hxy', hτ, hnτ⟩ := exists_step hT hAu'
@@ -1430,10 +1430,10 @@ theorem not_hasTrivialFourBlob_of_isBinary (hN : N.IsPhylogenetic) (hb : N.IsBin
     have hy' : y ∈ q := hy
     rcases he x hx' with h₁ | h₁ <;> rcases he y hy' with h₂ | h₂
     · exact h₁.2.2 y hy' (Ne.symm hne) (hxy ▸ Dominates.isBelow hN h₂.2.1)
-    · refine not_reaches_target_source hN (e y) ?_
+    · refine hN.not_reaches_target_source (e y) ?_
       rw [h₂.1, ← hxy, h₁.1]
       exact Relation.ReflTransGen.refl
-    · refine not_reaches_target_source hN (e x) ?_
+    · refine hN.not_reaches_target_source (e x) ?_
       rw [h₁.1, hxy, h₂.1]
       exact Relation.ReflTransGen.refl
     · exact h₂.2.2 (hxy ▸ Dominates.isBelow hN (h₁.2.1 y hy' (Ne.symm hne)))
@@ -2022,7 +2022,7 @@ theorem exists_nontrivial : ∃ s ∈ multipartitionQuartets T₀ ({3, 4} : Fins
     decide
   · unfold PhyloNetwork.Sep T₀ H₀ unroot
     decide
-  · rw [taxa_quartetTree, hasTrivialFourBlob_iff hc]
+  · rw [quartetTree_taxa _ _ _ _, hasTrivialFourBlob_iff hc]
     decide
 
 /-- **The false edge stays.** -/
@@ -2037,7 +2037,7 @@ theorem notMem_limitTree_zero_two : ({0, 2} : Finset (Fin 5)) ∉ limitTree net 
   · have hc : ({0, 2, 1, 3} : Finset (Fin 5)).card = 4 := by decide
     have hmem : quartetTree 0 2 1 3 hc ∈ bipartitionQuartets ({0, 2} : Finset (Fin 5)) := by
       refine mem_filter.2 ⟨mem_univ _, ?_⟩
-      rw [taxa_quartetTree]
+      rw [quartetTree_taxa _ _ _ _]
       simp only [quartetTree_val]
       decide
     rcases (isNullQuartet_quartetTree_iff net_isPhylogenetic hc).1 (hall _ hmem) with h' | h'
@@ -2235,7 +2235,7 @@ theorem converse_of_forward {p : QuartetTree (Fin 5) → ℝ} (hF : Assumption1F
     have hlt := hstr.1 r hr
     have hrq : r ∈ treesOn ({0, 1, x, y} : Finset (Fin 5)) := by
       have := QuartetTests.mem_treesOn_taxa_of_mem_alternatives hr
-      rwa [taxa_quartetTree] at this
+      rwa [quartetTree_taxa _ _ _ _] at this
     have hsq : quartetTree 0 1 x y hq ∈ treesOn ({0, 1, x, y} : Finset (Fin 5)) := by
       simp [treesOn]
     rw [hu r hrq, hu _ hsq] at hlt
@@ -2252,7 +2252,7 @@ theorem converse_of_forward {p : QuartetTree (Fin 5) → ℝ} (hF : Assumption1F
       have hdec : ∀ a b c d : Fin 5, a ∈ ({0, 1} : Finset (Fin 5)) → b ∈ ({0, 1} : Finset (Fin 5)) →
           c ∉ ({0, 1} : Finset (Fin 5)) → d ∉ ({0, 1} : Finset (Fin 5)) → a ≠ b → RDom' a b c d := by
         decide
-      exact rdom_iff.2 (hdec a b c d ha hb hc' hd (ne_of_card_four hc).1)
+      exact rdom_iff.2 (hdec a b c d ha hb hc' hd (Finset.ne_of_card_four hc).1)
     · by_cases h₁ : ({0, 1} : Finset (Fin 5)) ⊆ s.taxa
       · -- the quartet tree `01|xy` has more weight, and `s` is an alternative of it
         obtain ⟨x, y, hx₀, hx₁, hy₀, hy₁, hxy, htaxa⟩ :=
@@ -2264,9 +2264,9 @@ theorem converse_of_forward {p : QuartetTree (Fin 5) → ℝ} (hF : Assumption1F
           rw [← h]
           simp
         have hr : quartetTree 0 1 x y hc ∈ s.alternatives :=
-          QuartetTree.mem_alternatives.2 ⟨by rw [taxa_quartetTree, htaxa], hne⟩
+          QuartetTree.mem_alternatives.2 ⟨by rw [quartetTree_taxa _ _ _ _, htaxa], hne⟩
         have hr' : s ∈ (quartetTree 0 1 x y hc).alternatives :=
-          QuartetTree.mem_alternatives.2 ⟨by rw [taxa_quartetTree, htaxa], hne.symm⟩
+          QuartetTree.mem_alternatives.2 ⟨by rw [quartetTree_taxa _ _ _ _, htaxa], hne.symm⟩
         exact lt_asymm (hstrict.1 _ hr) ((hF.t1 _ (hcut hx₀ hx₁ hy₀ hy₁ hc)).1 _ hr')
       · -- the taxa have a trivial 4-blob, and all three are at `1/3`
         have htr : HasTrivialFourBlob net s.taxa := by

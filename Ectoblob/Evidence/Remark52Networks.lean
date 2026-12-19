@@ -35,7 +35,7 @@ open scoped Classical
 
 namespace Ectoblob.Remark52
 
-export Phylogenetics.FinFour (taxa_eq_univ abcd acbd adbc)
+export Phylogenetics.FinFour (abcd acbd adbc)
 
 /-! ### Concrete networks -/
 
@@ -96,7 +96,7 @@ theorem not_inducedCutSplit_of_star {V E : Type*} [Fintype V] [Fintype E]
     (s : QuartetTree (Fin 4)) : ¬ InducedCutSplit N s := by
   rintro ⟨B, hB, hcut⟩
   obtain ⟨h₁, h₂⟩ := card_compl_of_mem_quartet hB
-  rw [taxa_eq_univ, coe_univ] at hcut
+  rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), coe_univ] at hcut
   exact not_hasCutSplitOn_of_star hN π hdis hπ h₁ h₂ hcut
 
 /-! ### The vertices and arcs -/
@@ -338,7 +338,7 @@ theorem hasCutSplit_N₀ : N₀.HasCutSplit (({0, 1} : Finset (Fin 4)) : Set (Fi
 theorem inducedCutSplit_N₀ : InducedCutSplit N₀ abcd := by
   refine ⟨{0, 1}, by simp [abcd], ?_⟩
   have := (hasCutSplit_iff_hasCutSplitOn_univ isPhylogenetic_N₀ _).1 hasCutSplit_N₀
-  rwa [taxa_eq_univ, coe_univ]
+  rwa [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), coe_univ]
 
 /-! ### The degree of the vertices of the blobs -/
 

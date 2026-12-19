@@ -305,9 +305,9 @@ theorem exists_quartet_of_two_edges :
       s ∈ bipartitionQuartets ({1, 2} : Finset (Fin 5)) := by
   have hc : ({3, 4, 1, 2} : Finset (Fin 5)).card = 4 := by decide
   refine ⟨quartetTree 3 4 1 2 hc, mem_filter.2 ⟨mem_univ _, ?_⟩, mem_filter.2 ⟨mem_univ _, ?_⟩⟩
-  · rw [taxa_quartetTree, quartetTree_val]
+  · rw [quartetTree_taxa, quartetTree_val]
     decide
-  · rw [taxa_quartetTree, quartetTree_val]
+  · rw [quartetTree_taxa, quartetTree_val]
     decide
 
 /-! ### A p-value given a selection on the same data: lines 1437-1440 -/
@@ -641,7 +641,7 @@ open BinaryLaw.OnFour in
 theorem card_displays_le_one {T : Finset (Finset (Fin 4))} (hT : IsUnrootedTree T) :
     (univ.filter fun s : QuartetTree (Fin 4) => Displays T s).card ≤ 1 :=
   Finset.card_le_one.2 fun s hs r hr =>
-    hT.displays_unique (mem_filter.1 hs).2 (mem_filter.1 hr).2 (by rw [taxa_eq_univ, taxa_eq_univ])
+    hT.displays_unique (mem_filter.1 hs).2 (mem_filter.1 hr).2 (by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), QuartetTree.taxa_eq_univ (Fintype.card_fin 4)])
 
 theorem quartetSupport_const (c : ℝ) (T : Finset (Finset (Fin 4))) :
     quartetSupport (fun _ => c) T = (univ.filter fun s : QuartetTree (Fin 4) => Displays T s).card * c := by
@@ -733,16 +733,16 @@ theorem displays_T₀_iff {s : QuartetTree (Fin 4)} : Displays T₀ s ↔ ({0, 1
   have hu := T₀_isUnrootedTree
   have hd₀ : Displays T₀ (quartetTree 0 1 2 3 hc) := by
     refine ⟨{0, 1}, by unfold T₀ hier unroot; decide, ?_⟩
-    rw [taxa_quartetTree, quartetTree_val]
+    rw [quartetTree_taxa, quartetTree_val]
     decide
   constructor
   · intro hd
-    have heq := hu.displays_unique hd hd₀ (by rw [taxa_eq_univ, taxa_eq_univ])
+    have heq := hu.displays_unique hd hd₀ (by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), QuartetTree.taxa_eq_univ (Fintype.card_fin 4)])
     rw [heq]
     simp
   · intro h
     have heq : s = quartetTree 0 1 2 3 hc :=
-      QuartetTree.eq_of_taxa_eq_of_mem (by rw [taxa_eq_univ, taxa_eq_univ]) h (by simp)
+      QuartetTree.eq_of_taxa_eq_of_mem (by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]) h (by simp)
     rw [heq]
     exact hd₀
 
@@ -755,7 +755,7 @@ theorem treeT1P_T₀ {o : ECToBlobOptions} (hm : o.testCo = .bon) (c : QuartetTr
     simp only [mem_filter, mem_univ, true_and, mem_singleton, displays_T₀_iff]
     constructor
     · intro h
-      exact QuartetTree.eq_of_taxa_eq_of_mem (by rw [taxa_eq_univ, taxa_eq_univ]) h (by simp)
+      exact QuartetTree.eq_of_taxa_eq_of_mem (by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]) h (by simp)
     · rintro rfl
       simp
   unfold treeT1P
@@ -843,8 +843,8 @@ theorem multipartition_T₀_eq :
   have hall : ∀ s ∈ multipartitionQuartets T₀ ({0, 1} : Finset (Fin 4)), s = quartetTree 0 1 2 3 hc := by
     intro s hs
     have h₁ : ({0, 1} : Finset (Fin 4)) ∩ s.taxa ∈ s.val := (mem_filter.1 (mem_filter.1 hs).1).2
-    rw [taxa_eq_univ, Finset.inter_univ] at h₁
-    exact QuartetTree.eq_of_taxa_eq_of_mem (by rw [taxa_eq_univ, taxa_eq_univ]) h₁ (by simp)
+    rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), Finset.inter_univ] at h₁
+    exact QuartetTree.eq_of_taxa_eq_of_mem (by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]) h₁ (by simp)
   refine Finset.eq_singleton_iff_unique_mem.2 ⟨?_, hall⟩
   rw [← hall s₀ hs₀]
   exact hs₀

@@ -149,7 +149,7 @@ theorem assumption1Converse {q : ℝ} (h0 : q ≠ 0) (h1 : -(1 / 16) ≤ q) (h2 
     have hQu : Q = univ := Finset.eq_univ_of_card Q (by rw [hQ]; rfl)
     have hmem : quartetTree 0 1 2 3 hc ∈ treesOn Q := by
       rw [hQu]
-      exact mem_treesOn.2 (OnFour.taxa_eq_univ _)
+      exact mem_treesOn.2 (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _)
     have hv := hu _ hmem
     rw [OnBlob.displayCF_law] at hv
     have hcl : OnBlob.cls (quartetTree 0 1 2 3 hc) = 0 := by

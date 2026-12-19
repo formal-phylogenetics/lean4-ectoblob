@@ -72,39 +72,6 @@ theorem sum_displayCF_binaryGeneTree {dist : BinaryGeneTree X → ℝ} (hd : IsD
 
 /-! ### The p-values are in `[0, 1]` -/
 
-/-- Gibbs' inequality for the star statistic. -/
-private theorem starStat_nonneg' (c : QuartetTree X → ℝ) (hc : ∀ r, 0 ≤ c r) {q : Finset X}
-    (hq : q.card = 4) : 0 ≤ starStat c q := by
-  unfold starStat
-  have hcard : (treesOn q).card = 3 := card_treesOn hq
-  set m := ∑ r ∈ treesOn q, c r with hm
-  have hm₀ : 0 ≤ m := Finset.sum_nonneg fun r _ => hc r
-  rcases hm₀.eq_or_lt with hm₁ | hm₁
-  · have hz : ∀ r ∈ treesOn q, c r = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun r _ => hc r).1 hm₁.symm
-    rw [← hm₁, Finset.sum_eq_zero fun r hr => by rw [hz r hr, zero_mul]]
-    simp
-  · have ht : 0 < m / 3 := by positivity
-    have hterm : ∀ r ∈ treesOn q, c r - m / 3 ≤ c r * Real.log (c r) - c r * Real.log (m / 3) := by
-      intro r _
-      rcases (hc r).eq_or_lt with h0 | h0
-      · rw [← h0]
-        simp only [zero_mul, sub_zero, zero_sub]
-        linarith
-      · have hlog := Real.one_sub_inv_le_log_of_pos (div_pos h0 ht)
-        rw [Real.log_div h0.ne' ht.ne', inv_div] at hlog
-        have := mul_le_mul_of_nonneg_left hlog h0.le
-        have heq : c r * (1 - m / 3 / c r) = c r - m / 3 := by
-          field_simp
-        rw [heq] at this
-        linarith
-    have hsum := Finset.sum_le_sum hterm
-    rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_const, hcard, ← hm,
-      ← Finset.sum_mul, ← hm, nsmul_eq_mul] at hsum
-    push_cast at hsum
-    have : m - 3 * (m / 3) = 0 := by ring
-    linarith
-
 private theorem pearsonStat_nonneg' (c : QuartetTree X → ℝ) (hc : ∀ r, 0 ≤ c r) (q : Finset X) :
     0 ≤ pearsonStat c q :=
   Finset.sum_nonneg fun r _ =>
@@ -115,7 +82,7 @@ private theorem starPValue_mem (k : StarTest) (c : QuartetTree X → ℝ) (hc : 
   have key : ∀ t : ℝ, 0 ≤ t → 0 ≤ chiSqTwoTail t ∧ chiSqTwoTail t ≤ 1 := fun t ht =>
     ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.2 (by linarith)⟩
   cases k with
-  | lrt => exact key _ (starStat_nonneg' c hc hq)
+  | lrt => exact key _ (starStat_nonneg c hc hq)
   | pearson => exact key _ (pearsonStat_nonneg' c hc q)
 
 theorem t1PValue_mem (c : QuartetTree X → ℝ) (s : QuartetTree X) :

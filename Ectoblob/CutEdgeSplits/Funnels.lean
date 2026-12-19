@@ -577,7 +577,7 @@ theorem IsTwoBlobs.sameBlobIn_of_determines (hN : N.IsPhylogenetic) (h : IsTwoBl
     (hdet : Determines N.graph (G₄ N a₁ a₂ b₁ b₂) x N.leaf S) :
     SameBlobIn N.graph (G₄ N a₁ a₂ b₁ b₂) v x ∨
       SameBlobIn N.graph (G₄ N a₁ a₂ b₁ b₂) w x := by
-  obtain ⟨h12, h13, h14, h23, h24, h34⟩ := ne_of_card_four h4
+  obtain ⟨h12, h13, h14, h23, h24, h34⟩ := Finset.ne_of_card_four h4
   have hcard : ∀ {r s t : X}, r ≠ s → r ≠ t → s ≠ t → 2 < ({r, s, t} : Finset X).card := by
     intro r s t hrs hrt hst
     rw [Finset.card_insert_of_notMem (by simp [hrs, hrt]), Finset.card_pair hst]
@@ -662,7 +662,7 @@ theorem IsTwoBlobs.first_blob (hN : N.IsPhylogenetic) (h : IsTwoBlobs N a₁ a�
         {y | ¬ SameBlobIn N.graph (G₄ N a₁ a₂ b₁ b₂) w y}) (N.leaf b₁) x ∧
       ¬ N.graph.Walks (insideArcs N.graph (G₄ N a₁ a₂ b₁ b₂)
         {y | ¬ SameBlobIn N.graph (G₄ N a₁ a₂ b₁ b₂) w y}) (N.leaf b₂) x) := by
-  obtain ⟨h12, h13, h14, h23, h24, h34⟩ := ne_of_card_four h4
+  obtain ⟨h12, h13, h14, h23, h24, h34⟩ := Finset.ne_of_card_four h4
   have m₁ : a₁ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp
   have m₂ : a₂ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp
   have m₃ : b₁ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp
@@ -707,7 +707,7 @@ theorem IsTwoBlobs.mem_quartetCuts_iff (hN : N.IsPhylogenetic) (h : IsTwoBlobs N
     (h4 : ({a₁, a₂, b₁, b₂} : Finset X).card = 4) :
     g ∈ quartetCuts N a₁ a₂ b₁ b₂ ↔
       ¬ N.graph.Walks (G₄ N a₁ a₂ b₁ b₂ \ {g}) v w := by
-  obtain ⟨h12, h13, h14, h23, h24, h34⟩ := ne_of_card_four h4
+  obtain ⟨h12, h13, h14, h23, h24, h34⟩ := Finset.ne_of_card_four h4
   have m₁ : a₁ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp
   have m₂ : a₂ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp
   have m₃ : b₁ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp
@@ -918,7 +918,7 @@ theorem IsTwoBlobs.eq_or_eq_of_between (hN : N.IsPhylogenetic) (h : IsTwoBlobs N
     (hne : e ≠ e') (hg : g ∈ incidentCuts N.graph (G₄ N a₁ a₂ b₁ b₂) x)
     (ht : t ∈ ({a₁, a₂, b₁, b₂} : Set X)) (htg : N.leaf t ∈ far N.graph (G₄ N a₁ a₂ b₁ b₂) g x) :
     g = e ∨ g = e' := by
-  obtain ⟨h12, -, -, -, -, h34⟩ := ne_of_card_four h4
+  obtain ⟨h12, -, -, -, -, h34⟩ := Finset.ne_of_card_four h4
   have m₁ : a₁ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp
   have m₂ : a₂ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp
   have m₃ : b₁ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp
@@ -1018,7 +1018,7 @@ theorem IsTwoBlobs.exists_three_cuts (hN : N.IsPhylogenetic) (h : IsTwoBlobs N a
       LeadsTo N.graph (G₄ N a₁ a₂ b₁ b₂) v e₃ w ∧
       ∀ g ∈ incidentCuts N.graph (G₄ N a₁ a₂ b₁ b₂) v, ∀ t ∈ ({a₁, a₂, b₁, b₂} : Set X),
         N.leaf t ∈ far N.graph (G₄ N a₁ a₂ b₁ b₂) g v → g = e₁ ∨ g = e₂ ∨ g = e₃ := by
-  obtain ⟨h12, h13, -, h23, -, h34⟩ := ne_of_card_four h4
+  obtain ⟨h12, h13, -, h23, -, h34⟩ := Finset.ne_of_card_four h4
   have m₁ : a₁ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp
   have m₂ : a₂ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp
   have m₃ : b₁ ∈ ({a₁, a₂, b₁, b₂} : Set X) := by simp

@@ -455,9 +455,9 @@ theorem not_isHybridArc_of_dominates (hN : N.IsPhylogenetic) {e : E} {x : X}
   have hft : N.graph.target f = N.graph.target e := hf
   refine h ?_
   have hsf : N.AvoidingReach e N.root (N.graph.source f) := by
-    rcases FalseEdge.reaches_split e (hN.root_reaches (N.graph.source f)) with h₁ | ⟨_, h₁⟩
+    rcases RootedNetwork.reaches_split e (hN.root_reaches (N.graph.source f)) with h₁ | ⟨_, h₁⟩
     · exact h₁
-    · exact absurd (by rw [hft]; exact h₁) (FalseEdge.not_reaches_target_source hN f)
+    · exact absurd (by rw [hft]; exact h₁) (hN.not_reaches_target_source f)
   have htf : N.AvoidingReach e N.root (N.graph.target e) := by
     rw [← hft]
     exact hsf.tail ⟨f, hfe, rfl, rfl⟩

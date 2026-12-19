@@ -876,7 +876,7 @@ theorem mem_iff_mem_of_avoidingReach_induced {Y : Set X} {l : V} (hl : N.IsLeast
     obtain ⟨y, hy, hr⟩ := hb
     have hgI : g ∈ inducedArcs N Y := ⟨⟨y, hy, hr⟩, l, hl, hla.trans (AvoidingReach.reaches hac)⟩
     have hnc : ¬ N.graph.Crosses g S := fun h => hge ((hcr g hgI).1 h)
-    exact (ih ⟨y, hy, Relation.ReflTransGen.head ⟨g, rfl, rfl⟩ hr⟩).trans (mem_iff_of_not_crosses hnc)
+    exact (ih ⟨y, hy, Relation.ReflTransGen.head ⟨g, rfl, rfl⟩ hr⟩).trans (PhyloNetwork.Level1.mem_iff_of_not_crosses hnc)
 
 omit [Fintype X] [DecidableEq X] in
 /-- A pendant cut goes one way or the other, and it describes the vertices of the induced network on its side. -/
@@ -941,12 +941,6 @@ theorem attachesAt_cases [DecidableEq X] (hN : N.IsPhylogenetic) {q : Finset X} 
   · refine Or.inr ⟨hu, hend.resolve_left ?_⟩
     rintro rfl
     exact hvS hs
-
-omit [Fintype X] [DecidableEq X] in
-/-- A cut below a cut: the taxa below the lower arc are below the upper one. -/
-theorem isBelow_of_reaches {g g' : E} {y : X} (h : N.graph.Reaches (N.graph.target g) (N.graph.source g'))
-    (hy : N.IsBelow g' y) : N.IsBelow g y :=
-  h.trans (Relation.ReflTransGen.head ⟨g', rfl, rfl⟩ hy)
 
 omit [Fintype X] in
 /-- Two pendant cuts of a taxon are nested, on the vertices of the induced network. -/
@@ -1119,7 +1113,7 @@ theorem cherryMass_taxaInj_eq_placeInj (hN : N.IsPhylogenetic) (hθ : N.IsMetric
           · rcases h y hy with hPy | ⟨g, ⟨hdg, -⟩, hsg⟩
             · rw [hPy] at hb
               exact hn y hy hyx hb
-            · refine hn y hy hyx (isBelow_of_reaches ?_ (hdg.isBelow hN))
+            · refine hn y hy hyx (IsBelow.of_above ?_ (hdg.isBelow hN))
               rw [hsg]
               exact hb
           · exact hn y hy hyx hb
@@ -1137,8 +1131,8 @@ theorem isUp_unique (hN : N.IsPhylogenetic) {q : Finset X} (hq : #q = 4) {x y : 
     rintro rfl
     exact hg.2 ((he.1 y hy (Ne.symm hxy)).isBelow hN)
   rcases (he.1 z hz hzx).reaches_or_reaches hN (hg.1 z hz hzy) hne with h | h
-  · exact he.2 (isBelow_of_reaches h ((hg.1 x hx hxy).isBelow hN))
-  · exact hg.2 (isBelow_of_reaches h ((he.1 y hy (Ne.symm hxy)).isBelow hN))
+  · exact he.2 (IsBelow.of_above h ((hg.1 x hx hxy).isBelow hN))
+  · exact hg.2 (IsBelow.of_above h ((he.1 y hy (Ne.symm hxy)).isBelow hN))
 
 omit [Fintype X] [Fintype V] [Fintype E] in
 /-- A taxon going down, under an arc for which another goes up: its attachment is at or below that arc, and all root
@@ -1152,7 +1146,7 @@ theorem IsDown.attach_below (hN : N.IsPhylogenetic) {q : Finset X} (hq : #q = 4)
     rintro rfl
     exact he.2 z hz hzx (hz₀'.isBelow hN)
   have hnot : ¬ N.graph.Reaches (N.graph.target e) (N.graph.source e₀) := fun h =>
-    he.2 z hz hzx (isBelow_of_reaches h (hz₀'.isBelow hN))
+    he.2 z hz hzx (IsBelow.of_above h (hz₀'.isBelow hN))
   refine ⟨((he₀.1 x hx hxx).reaches_or_reaches hN he.1 hne).resolve_right hnot, fun hav => ?_⟩
   refine he₀.1 x hx hxx ((hav.tail ⟨e, Ne.symm hne, rfl, rfl⟩).trans ?_)
   by_contra hn
@@ -1216,7 +1210,7 @@ theorem cherryMass_eq_of_isUp (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) (hρ
           rcases (he'.1 _ (hπq hx₀) hne).reaches_or_reaches hN hgd.1 hne' with h | h
           · rw [hte', hgs] at h
             exact eq_of_reaches_of_reaches hN.acyclic h (hbel x hx)
-          · exact absurd (isBelow_of_reaches h ((he'.1 _ (hπq hz) hz').isBelow hN))
+          · exact absurd (IsBelow.of_above h ((he'.1 _ (hπq hz) hz').isBelow hN))
               (hgd.2 _ (hπq hz) fun h => hzy (π.injective h))
         · exact absurd (π.injective (isUp_unique hN hq'c (hπq hx₀) (hπq hx) hg.1 he')) (Ne.symm hxx)
     refine ⟨hve, ?_⟩
